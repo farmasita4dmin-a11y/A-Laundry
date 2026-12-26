@@ -52,8 +52,20 @@ const NAV_ITEMS: {
   { id: 'pesanan', label: 'Pesanan', title: 'Manajemen Pesanan', icon: ClipboardList },
   { id: 'pelacakan', label: 'Pelacakan', title: 'Pelacakan Real-Time', icon: Activity },
   { id: 'pelanggan', label: 'Pelanggan', title: 'Data Pelanggan', icon: Users },
-  { id: 'laporan', label: 'Laporan', title: 'Laporan Keuangan', icon: BarChart3 },
-  { id: 'cabang', label: 'Cabang', title: 'Cabang & Pengaturan', icon: Building2 },
+  {
+    id: 'laporan',
+    label: 'Laporan',
+    title: 'Laporan Keuangan',
+    icon: BarChart3,
+    ownerOnly: true,
+  },
+  {
+    id: 'cabang',
+    label: 'Cabang',
+    title: 'Cabang & Pengaturan',
+    icon: Building2,
+    ownerOnly: true,
+  },
   {
     id: 'pengguna',
     label: 'Pengguna',
@@ -70,6 +82,7 @@ export function WorkspaceShell() {
     teamMembers,
     settings,
     selectedBranchId,
+    isBranchLocked,
     setSelectedBranchId,
     markOrderWaNotified,
   } = useDashboardData();
@@ -92,7 +105,10 @@ export function WorkspaceShell() {
   );
 
   const effectiveTab: NavTab =
-    activeTab === 'pengguna' && !isOwner ? 'ringkasan' : activeTab;
+    !isOwner &&
+    (activeTab === 'laporan' || activeTab === 'cabang' || activeTab === 'pengguna')
+      ? 'ringkasan'
+      : activeTab;
 
   const currentNav = visibleNavItems.find((n) => n.id === effectiveTab) || visibleNavItems[0];
 
@@ -100,6 +116,10 @@ export function WorkspaceShell() {
     () => Object.fromEntries(branches.map((b) => [b.id, b])),
     [branches]
   );
+
+  const lockedBranch = isBranchLocked ? branchById[selectedBranchId] : undefined;
+  const headerTitle =
+    effectiveTab === 'ringkasan' && !isOwner ? 'Ringkasan Cabang' : currentNav.title;
 
   const handleTriggerWaPrompt = (order: LaundryOrder) => {
     const autoEnabled = settings?.autoPromptWa ?? true;
@@ -139,26 +159,33 @@ export function WorkspaceShell() {
         </button>
       </div>
 
-      {/* Global Branch Switcher */}
+      {/* Global Branch Switcher (Locked for assigned employees) */}
       <div className="px-4 py-3 border-b border-slate-100">
         <label className="block text-[11px] font-medium text-slate-500 mb-1">
-          Filter Cabang Aktif
+          {isBranchLocked ? 'Cabang Tugas' : 'Filter Cabang Aktif'}
         </label>
-        <select
-          value={selectedBranchId}
-          onChange={(e) => setSelectedBranchId(e.target.value)}
-          className="w-full px-2.5 py-2 text-xs font-medium bg-[#F8FAFC] border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-[#0369A1]"
-        >
-          <option value="all">Semua Cabang ({branches.length})</option>
-          {branches.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
+        {isBranchLocked && lockedBranch ? (
+          <div className="px-2.5 py-2 bg-sky-50/70 border border-sky-200 rounded-lg">
+            <p className="text-xs font-semibold text-slate-900 truncate">{lockedBranch.name}</p>
+            <p className="text-[11px] text-slate-500 font-mono">{lockedBranch.code}</p>
+          </div>
+        ) : (
+          <select
+            value={selectedBranchId}
+            onChange={(e) => setSelectedBranchId(e.target.value)}
+            className="w-full px-2.5 py-2 text-xs font-medium bg-[#F8FAFC] border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-[#0369A1]"
+          >
+            <option value="all">Semua Cabang ({branches.length})</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
-      {/* Nav Links (Identical operational features; Pengguna menu exclusive to owner) */}
+      {/* Nav Links (Role-scoped: owner gets full access, staff gets ringkasan, pesanan, pelacakan, pelanggan) */}
       <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
         {visibleNavItems.map((item) => {
           const Icon = item.icon;
@@ -259,7 +286,7 @@ export function WorkspaceShell() {
             </button>
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg font-semibold text-slate-900 truncate">
-                {currentNav.title}
+                {headerTitle}
               </h1>
             </div>
           </div>
@@ -308,8 +335,8 @@ export function WorkspaceShell() {
               />
             )}
             {effectiveTab === 'pelanggan' && <CustomersView />}
-            {effectiveTab === 'laporan' && <ReportsView />}
-            {effectiveTab === 'cabang' && <BranchesTeamView />}
+            {effectiveTab === 'laporan' && isOwner && <ReportsView />}
+            {effectiveTab === 'cabang' && isOwner && <BranchesTeamView />}
             {effectiveTab === 'pengguna' && isOwner && <UsersView />}
           </motion.div>
         </main>

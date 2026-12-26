@@ -78,6 +78,7 @@ interface DashboardDataValue {
   settings: AppSetting | null;
   loadingData: boolean;
   selectedBranchId: string;
+  isBranchLocked: boolean;
   setSelectedBranchId: (id: string) => void;
   createBranch: (input: BranchFormInput) => Promise<string>;
   updateBranch: (id: string, input: BranchFormInput) => Promise<void>;
@@ -127,10 +128,24 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
   const [servicePrices, setServicePrices] = useState<ServicePrice[]>([]);
   const [settings, setSettings] = useState<AppSetting | null>(null);
   const [loadedUid, setLoadedUid] = useState<string>('');
-  const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
+  const [selectedBranchState, setSelectedBranchState] = useState<string>('all');
 
   const uid = user?.uid || '';
   const loadingData = Boolean(authReady && isAuthorized && uid && loadedUid !== uid);
+
+  const assignedBranchId = !isOwner && profile?.branchId ? profile.branchId : '';
+  const isBranchLocked = Boolean(
+    assignedBranchId && branches.some((b) => b.id === assignedBranchId)
+  );
+  const selectedBranchId = isBranchLocked ? assignedBranchId : selectedBranchState;
+
+  const setSelectedBranchId = useCallback(
+    (id: string) => {
+      if (isBranchLocked) return;
+      setSelectedBranchState(id);
+    },
+    [isBranchLocked]
+  );
 
   useEffect(() => {
     if (!authReady || !isAuthorized || !uid) {
@@ -803,6 +818,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         settings,
         loadingData,
         selectedBranchId,
+        isBranchLocked,
         setSelectedBranchId,
         createBranch,
         updateBranch,

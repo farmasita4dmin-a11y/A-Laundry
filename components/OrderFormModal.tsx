@@ -42,6 +42,7 @@ function OrderFormDialog({
     customers,
     servicePrices,
     selectedBranchId,
+    isBranchLocked,
     createCustomer,
     createOrder,
   } = useDashboardData();
@@ -53,12 +54,21 @@ function OrderFormDialog({
     return DEFAULT_SERVICE_PRESETS.map((p, idx) => ({ id: `preset-${idx}`, ...p }));
   }, [servicePrices]);
 
-  const [branchId, setBranchId] = useState(() =>
+  const effectiveBranchId = isBranchLocked ? selectedBranchId : (
     selectedBranchId !== 'all' && branches.some((b) => b.id === selectedBranchId)
       ? selectedBranchId
       : branches[0]?.id || ''
   );
-  const [customerId, setCustomerId] = useState(() => customers[0]?.id || '');
+  const scopedCustomers = useMemo(
+    () =>
+      isBranchLocked
+        ? customers.filter((c) => c.branchId === selectedBranchId)
+        : customers,
+    [customers, isBranchLocked, selectedBranchId]
+  );
+
+  const [branchId, setBranchId] = useState(() => effectiveBranchId);
+  const [customerId, setCustomerId] = useState(() => scopedCustomers[0]?.id || '');
   const [items, setItems] = useState<OrderItem[]>(() => {
     const first = presets[0] || DEFAULT_SERVICE_PRESETS[0];
     return [
@@ -123,11 +133,12 @@ function OrderFormDialog({
   };
 
   const handleQuickAddCustomer = async () => {
+    const activeBranchId = isBranchLocked ? selectedBranchId : branchId || branches[0]?.id || '';
     const parsed = customerSchema.safeParse({
       name: newCustName,
       phone: newCustPhone,
       address: newCustAddress,
-      branchId: branchId || branches[0]?.id || '',
+      branchId: activeBranchId,
       notes: '',
     });
     if (!parsed.success) {
@@ -160,7 +171,7 @@ function OrderFormDialog({
     }));
 
     const parsed = orderFormSchema.safeParse({
-      branchId,
+      branchId: isBranchLocked ? selectedBranchId : branchId,
       customerId,
       items: cleanedItems,
       paidAmount: computedPaid,
@@ -238,9 +249,10 @@ function OrderFormDialog({
                 <div className="space-y-1.5">
                   <label className="block text-xs font-medium text-slate-700">Cabang</label>
                   <select
-                    value={branchId}
+                    value={isBranchLocked ? selectedBranchId : branchId}
+                    disabled={isBranchLocked}
                     onChange={(e) => setBranchId(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20 focus:border-[#0369A1]"
+                    className="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20 focus:border-[#0369A1]"
                   >
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -269,7 +281,7 @@ function OrderFormDialog({
                     className="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 disabled:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20 focus:border-[#0369A1]"
                   >
                     <option value="">— Pilih pelanggan —</option>
-                    {customers.map((c) => (
+                    {scopedCustomers.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name} · {c.phone}
                       </option>

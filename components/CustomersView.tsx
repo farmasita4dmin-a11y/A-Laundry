@@ -27,6 +27,7 @@ export function CustomersView() {
     branches,
     orders,
     selectedBranchId,
+    isBranchLocked,
     createCustomer,
     updateCustomer,
     deleteCustomer,
@@ -95,7 +96,14 @@ export function CustomersView() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = customerSchema.safeParse({ name, phone, address, branchId, notes });
+    const effectiveBranchId = isBranchLocked ? selectedBranchId : branchId;
+    const parsed = customerSchema.safeParse({
+      name,
+      phone,
+      address,
+      branchId: effectiveBranchId,
+      notes,
+    });
     if (!parsed.success) {
       showToast(parsed.error.issues[0]?.message || 'Periksa data pelanggan.', 'error');
       return;
@@ -309,9 +317,10 @@ export function CustomersView() {
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-slate-700">Cabang</label>
                   <select
-                    value={branchId}
+                    value={isBranchLocked ? selectedBranchId : branchId}
+                    disabled={isBranchLocked}
                     onChange={(e) => setBranchId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                    className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg disabled:bg-slate-50 disabled:text-slate-600 focus:outline-none focus:border-[#0369A1]"
                   >
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>

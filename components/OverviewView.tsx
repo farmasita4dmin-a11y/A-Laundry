@@ -47,6 +47,7 @@ export function OverviewView({
     customers,
     teamMembers,
     selectedBranchId,
+    isBranchLocked,
     setSelectedBranchId,
     updateOrderStatus,
     seedInitialData,
@@ -72,6 +73,19 @@ export function OverviewView({
     [orders, selectedBranchId]
   );
 
+  const scopedCustomersCount = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? customers.length
+        : customers.filter((c) => c.branchId === selectedBranchId).length,
+    [customers, selectedBranchId]
+  );
+
+  const selectedBranchObj = useMemo(
+    () => branches.find((b) => b.id === selectedBranchId),
+    [branches, selectedBranchId]
+  );
+
   const kpis = useMemo(() => {
     const todayOrders = scopedOrders.filter((o) => o.orderDate === todayStr);
     const monthOrders = scopedOrders.filter((o) => o.orderMonth === monthStr);
@@ -93,7 +107,10 @@ export function OverviewView({
   }, [scopedOrders, todayStr, monthStr]);
 
   const branchSummary = useMemo(() => {
-    return branches.map((b) => {
+    const visibleBranches = isBranchLocked
+      ? branches.filter((b) => b.id === selectedBranchId)
+      : branches;
+    return visibleBranches.map((b) => {
       const bOrders = orders.filter((o) => o.branchId === b.id);
       const monthRev = bOrders
         .filter((o) => o.orderMonth === monthStr)
@@ -101,7 +118,7 @@ export function OverviewView({
       const active = bOrders.filter((o) => o.status !== 'diambil').length;
       return { branch: b, monthRev, active, total: bOrders.length };
     });
-  }, [branches, orders, monthStr]);
+  }, [branches, isBranchLocked, orders, monthStr, selectedBranchId]);
 
   const handleAdvance = async (order: LaundryOrder) => {
     const next = getNextStatus(order.status);
@@ -173,30 +190,33 @@ export function OverviewView({
         <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-base font-semibold text-slate-900">
-              Siapkan Cabang Pertama Anda
+              {isOwner ? 'Siapkan Cabang Pertama Anda' : 'Belum Ada Cabang Aktif'}
             </h3>
             <p className="text-sm text-slate-600">
-              Tambahkan cabang secara manual, atau isi contoh awal (2 cabang, layanan, dan 2
-              pesanan) agar langsung bisa mencoba seluruh fitur.
+              {isOwner
+                ? 'Tambahkan cabang secara manual, atau isi contoh awal (2 cabang, layanan, dan 2 pesanan) agar langsung bisa mencoba seluruh fitur.'
+                : 'Hubungi pemilik A Laundry untuk menambahkan cabang sebelum mulai mencatat pesanan.'}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleSeed}
-              disabled={seeding}
-              className="px-4 py-2.5 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg whitespace-nowrap"
-            >
-              {seeding ? 'Menyiapkan...' : 'Isi Data Awal (Demo)'}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('cabang')}
-              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
-            >
-              Tambah Cabang Manual
-            </button>
-          </div>
+          {isOwner && (
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleSeed}
+                disabled={seeding}
+                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg whitespace-nowrap"
+              >
+                {seeding ? 'Menyiapkan...' : 'Isi Data Awal (Demo)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('cabang')}
+                className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+              >
+                Tambah Cabang Manual
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -221,8 +241,9 @@ export function OverviewView({
           <p className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
             {formatRupiah(kpis.monthRevenue)}
           </p>
-          <p className="text-xs text-slate-500 tabular-nums">
-            {branches.length} cabang · {customers.length} pelanggan
+          <p className="text-xs text-slate-500 tabular-nums truncate">
+            {selectedBranchObj ? selectedBranchObj.name : `${branches.length} cabang`} ·{' '}
+            {scopedCustomersCount} pelanggan
           </p>
         </div>
 
@@ -404,15 +425,21 @@ export function OverviewView({
           <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Ringkasan Cabang</h2>
-              <p className="text-xs text-slate-500">Pilih cabang untuk memfilter tampilan</p>
+              <p className="text-xs text-slate-500">
+                {isBranchLocked
+                  ? 'Performa cabang tugas Anda'
+                  : 'Pilih cabang untuk memfilter tampilan'}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('cabang')}
-              className="text-xs font-medium text-[#0369A1] hover:text-[#075985] whitespace-nowrap"
-            >
-              Kelola
-            </button>
+            {isOwner && (
+              <button
+                type="button"
+                onClick={() => onNavigate('cabang')}
+                className="text-xs font-medium text-[#0369A1] hover:text-[#075985] whitespace-nowrap"
+              >
+                Kelola
+              </button>
+            )}
           </div>
           <div className="divide-y divide-slate-100">
             {branchSummary.map(({ branch, monthRev, active }) => {
@@ -421,10 +448,11 @@ export function OverviewView({
                 <button
                   key={branch.id}
                   type="button"
+                  disabled={isBranchLocked}
                   onClick={() => setSelectedBranchId(isSelected ? 'all' : branch.id)}
                   className={`w-full text-left px-5 py-3.5 transition-colors flex items-start justify-between gap-3 ${
                     isSelected ? 'bg-sky-50/70' : 'hover:bg-slate-50'
-                  }`}
+                  } ${isBranchLocked ? 'cursor-default' : ''}`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">

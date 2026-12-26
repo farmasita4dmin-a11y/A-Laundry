@@ -121,8 +121,9 @@ export function LoginScreen() {
               Masuk ke Dashboard A Laundry
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Gunakan akun Google Anda untuk masuk sebagai pemilik atau karyawan. Kedua peran
-              memiliki akses penuh ke seluruh fitur operasional dan cabang.
+              Gunakan akun Google Anda untuk masuk sebagai pemilik atau karyawan. Pemilik mengelola
+              laporan, cabang, dan pengguna, sedangkan karyawan fokus pada ringkasan per cabang,
+              pesanan, pelacakan, dan pelanggan.
             </p>
           </div>
 
