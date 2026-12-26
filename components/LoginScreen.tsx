@@ -77,21 +77,10 @@ export function LoginScreen() {
             <span className="text-xl font-semibold tracking-tight whitespace-nowrap">A Laundry</span>
           </div>
 
-          <div className="max-w-lg space-y-4">
+          <div className="max-w-lg">
             <h1 className="text-3xl xl:text-4xl font-semibold leading-tight tracking-tight [text-wrap:balance]">
-              Kelola pesanan dan seluruh cabang laundry dalam satu layar real-time.
+              Kelola pesanan dan cabang laundry dalam satu layar.
             </h1>
-            <p className="text-sm xl:text-base text-slate-200 leading-relaxed">
-              Pantau status cucian dari penerimaan hingga siap diambil, kirim nota serta notifikasi
-              WhatsApp otomatis, dan rekap keuangan harian hingga bulanan secara instan.
-            </p>
-            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-200">
-              <span>Multi-Cabang Real-Time</span>
-              <span aria-hidden="true">·</span>
-              <span>Nota Siap Cetak &amp; WA</span>
-              <span aria-hidden="true">·</span>
-              <span>Laporan Harian &amp; Bulanan</span>
-            </div>
           </div>
         </div>
       </div>
@@ -116,15 +105,10 @@ export function LoginScreen() {
           </div>
 
           {/* Login Block */}
-          <div className="space-y-2">
+          <div>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0D1B1E] [text-wrap:balance]">
-              Masuk ke Dashboard A Laundry
+              Masuk ke A Laundry
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Gunakan akun Google Anda untuk masuk sebagai pemilik atau karyawan. Pemilik mengelola
-              laporan, cabang, dan pengguna, sedangkan karyawan fokus pada ringkasan per cabang,
-              pesanan, pelacakan, dan pelanggan.
-            </p>
           </div>
 
           <div className="bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4">
@@ -166,21 +150,11 @@ export function LoginScreen() {
               </div>
             )}
 
-            <div className="pt-1 flex items-center justify-between text-xs text-[#5D7277]">
-              <span>Pemilik &amp; Karyawan Terverifikasi</span>
-              <span aria-hidden="true">·</span>
-              <span>Firebase Real-Time</span>
-            </div>
           </div>
 
           {/* Public Receipt Code Tracker (PII-free) */}
-          <div className="pt-6 border-t border-[#E2E8EA] space-y-4">
-            <div>
-              <h3 className="text-sm font-semibold text-[#0D1B1E]">Lacak Status Cucian</h3>
-              <p className="text-xs text-[#5D7277] mt-0.5">
-                Pelanggan dapat memasukkan kode nota tanpa login untuk melihat progres cucian.
-              </p>
-            </div>
+          <div className="pt-6 border-t border-[#E2E8EA] space-y-3">
+            <h3 className="text-sm font-semibold text-[#0D1B1E]">Lacak Status Cucian</h3>
 
             <form onSubmit={handleTrackLookup} className="flex items-center gap-2">
               <div className="relative flex-1">
@@ -189,7 +163,7 @@ export function LoginScreen() {
                   type="text"
                   value={trackingCode}
                   onChange={(e) => setTrackingCode(e.target.value)}
-                  placeholder="Contoh: PST-261225-1234"
+                  placeholder="Kode nota"
                   className="w-full pl-9 pr-3 py-2.5 text-sm font-mono uppercase bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
                 />
               </div>
