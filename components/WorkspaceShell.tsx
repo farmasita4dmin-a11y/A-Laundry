@@ -13,6 +13,7 @@ import {
   Shirt,
   Menu,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { LaundryOrder } from '@/lib/types';
@@ -24,31 +25,48 @@ import { TrackingView } from './TrackingView';
 import { CustomersView } from './CustomersView';
 import { ReportsView } from './ReportsView';
 import { BranchesTeamView } from './BranchesTeamView';
+import { UsersView } from './UsersView';
 import { OrderFormModal } from './OrderFormModal';
 import { ReceiptModal } from './ReceiptModal';
 import { WhatsAppPromptModal } from './WhatsAppPromptModal';
 import { useToast } from './ToastProvider';
 
-type NavTab = 'ringkasan' | 'pesanan' | 'pelacakan' | 'pelanggan' | 'laporan' | 'cabang';
+type NavTab =
+  | 'ringkasan'
+  | 'pesanan'
+  | 'pelacakan'
+  | 'pelanggan'
+  | 'laporan'
+  | 'cabang'
+  | 'pengguna';
 
 const NAV_ITEMS: {
   id: NavTab;
   label: string;
   title: string;
   icon: React.ComponentType<{ className?: string }>;
+  ownerOnly?: boolean;
 }[] = [
   { id: 'ringkasan', label: 'Ringkasan', title: 'Ringkasan Operasional', icon: LayoutDashboard },
   { id: 'pesanan', label: 'Pesanan', title: 'Manajemen Pesanan', icon: ClipboardList },
   { id: 'pelacakan', label: 'Pelacakan', title: 'Pelacakan Real-Time', icon: Activity },
   { id: 'pelanggan', label: 'Pelanggan', title: 'Data Pelanggan', icon: Users },
   { id: 'laporan', label: 'Laporan', title: 'Laporan Keuangan', icon: BarChart3 },
-  { id: 'cabang', label: 'Cabang & Tim', title: 'Cabang, Tim & Pengaturan', icon: Building2 },
+  { id: 'cabang', label: 'Cabang', title: 'Cabang & Pengaturan', icon: Building2 },
+  {
+    id: 'pengguna',
+    label: 'Pengguna',
+    title: 'Verifikasi & Kelola Pengguna',
+    icon: ShieldCheck,
+    ownerOnly: true,
+  },
 ];
 
 export function WorkspaceShell() {
   const { profile, user, isOwner, logOut } = useAuth();
   const {
     branches,
+    teamMembers,
     settings,
     selectedBranchId,
     setSelectedBranchId,
@@ -62,7 +80,20 @@ export function WorkspaceShell() {
   const [receiptOrder, setReceiptOrder] = useState<LaundryOrder | null>(null);
   const [waOrder, setWaOrder] = useState<LaundryOrder | null>(null);
 
-  const currentNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
+  const visibleNavItems = useMemo(
+    () => NAV_ITEMS.filter((item) => !item.ownerOnly || isOwner),
+    [isOwner]
+  );
+
+  const pendingUserCount = useMemo(
+    () => (isOwner ? teamMembers.filter((m) => m.status === 'pending').length : 0),
+    [isOwner, teamMembers]
+  );
+
+  const effectiveTab: NavTab =
+    activeTab === 'pengguna' && !isOwner ? 'ringkasan' : activeTab;
+
+  const currentNav = visibleNavItems.find((n) => n.id === effectiveTab) || visibleNavItems[0];
 
   const branchById = useMemo(
     () => Object.fromEntries(branches.map((b) => [b.id, b])),
@@ -126,11 +157,11 @@ export function WorkspaceShell() {
         </select>
       </div>
 
-      {/* Nav Links (Identical for Owner & Staff per requirement) */}
+      {/* Nav Links (Identical operational features; Pengguna menu exclusive to owner) */}
       <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
-        {NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
-          const isActive = activeTab === item.id;
+          const isActive = effectiveTab === item.id;
           return (
             <button
               key={item.id}
@@ -139,14 +170,21 @@ export function WorkspaceShell() {
                 setActiveTab(item.id);
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+              className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
                 isActive
                   ? 'bg-sky-50 text-[#0369A1]'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{item.label}</span>
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </span>
+              {item.id === 'pengguna' && pendingUserCount > 0 && (
+                <span className="text-xs font-mono font-semibold tabular-nums text-amber-700 shrink-0">
+                  {pendingUserCount}
+                </span>
+              )}
             </button>
           );
         })}
@@ -239,12 +277,12 @@ export function WorkspaceShell() {
         {/* Active View */}
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto no-print">
           <motion.div
-            key={activeTab}
+            key={effectiveTab}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.16 }}
           >
-            {activeTab === 'ringkasan' && (
+            {effectiveTab === 'ringkasan' && (
               <OverviewView
                 onNewOrder={() => setOrderModalOpen(true)}
                 onNavigate={(tab) => setActiveTab(tab)}
@@ -252,22 +290,23 @@ export function WorkspaceShell() {
                 onTriggerWaPrompt={handleTriggerWaPrompt}
               />
             )}
-            {activeTab === 'pesanan' && (
+            {effectiveTab === 'pesanan' && (
               <OrdersView
                 onNewOrder={() => setOrderModalOpen(true)}
                 onOpenReceipt={(order) => setReceiptOrder(order)}
                 onTriggerWaPrompt={handleTriggerWaPrompt}
               />
             )}
-            {activeTab === 'pelacakan' && (
+            {effectiveTab === 'pelacakan' && (
               <TrackingView
                 onOpenReceipt={(order) => setReceiptOrder(order)}
                 onTriggerWaPrompt={handleTriggerWaPrompt}
               />
             )}
-            {activeTab === 'pelanggan' && <CustomersView />}
-            {activeTab === 'laporan' && <ReportsView />}
-            {activeTab === 'cabang' && <BranchesTeamView />}
+            {effectiveTab === 'pelanggan' && <CustomersView />}
+            {effectiveTab === 'laporan' && <ReportsView />}
+            {effectiveTab === 'cabang' && <BranchesTeamView />}
+            {effectiveTab === 'pengguna' && isOwner && <UsersView />}
           </motion.div>
         </main>
       </div>

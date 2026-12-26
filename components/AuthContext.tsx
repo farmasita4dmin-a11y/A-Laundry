@@ -10,6 +10,7 @@ import {
 import {
   doc,
   getDoc,
+  onSnapshot,
   setDoc,
   writeBatch,
   serverTimestamp,
@@ -84,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // Check if employee has an invitation matching their verified email
+    // Check if employee email was pre-verified/invited by the owner
     const inviteKey = emailToInviteKey(email);
     const inviteRef = doc(db, 'teamInvites', inviteKey);
     try {
@@ -116,11 +117,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
     } catch (err) {
-      // Fall through if lookup fails with non-fatal error only after logging
       handleFirestoreError(err, OperationType.GET, `teamInvites/${inviteKey}`);
     }
 
-    // Otherwise create pending staff profile awaiting owner approval
+    // Otherwise create pending staff profile awaiting owner verification
     try {
       await setDoc(memberRef, {
         uid: firebaseUser.uid,
@@ -143,13 +143,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    let unsubProfile: (() => void) | null = null;
+
+    const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (unsubProfile) {
+        unsubProfile();
+        unsubProfile = null;
+      }
+
       setUser(firebaseUser);
       setAuthError('');
+
       if (firebaseUser) {
         try {
           const member = await ensureMemberProfile(firebaseUser);
           setProfile(member);
+
+          // Listen in real time so employee immediately enters/exits when owner verifies or revokes access
+          const memberRef = doc(db, 'teamMembers', firebaseUser.uid);
+          unsubProfile = onSnapshot(
+            memberRef,
+            (snap) => {
+              if (snap.exists()) {
+                setProfile({
+                  id: snap.id,
+                  ...(snap.data() as Omit<TeamMember, 'id'>),
+                });
+              } else {
+                setProfile(null);
+                setAuthError(
+                  `Akses akun Anda belum disetujui atau telah dicabut oleh pemilik (${OWNER_EMAIL}).`
+                );
+              }
+            },
+            (err) => {
+              console.error('Failed to sync member profile:', err);
+            }
+          );
         } catch (err) {
           console.error('Failed to resolve member profile:', err);
           setAuthError('Gagal memuat profil akun. Silakan coba masuk kembali.');
@@ -158,9 +188,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         setProfile(null);
       }
+
       setAuthReady(true);
     });
-    return unsubscribe;
+
+    return () => {
+      unsubscribeAuth();
+      if (unsubProfile) unsubProfile();
+    };
   }, [ensureMemberProfile]);
 
   const signInWithGoogle = useCallback(async () => {
@@ -188,6 +223,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await signOut(auth);
       setProfile(null);
       setUser(null);
+      setAuthError('');
     } finally {
       setAuthLoading(false);
     }
@@ -206,9 +242,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         (user?.emailVerified && user.email?.toLowerCase() === OWNER_EMAIL.toLowerCase()))
   );
 
-  const isAuthorized = Boolean(
-    isOwner || (profile && profile.status === 'active')
-  );
+  const isAuthorized = Boolean(isOwner || (profile && profile.status === 'active'));
 
   return (
     <AuthContext.Provider

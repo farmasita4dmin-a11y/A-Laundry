@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Clock, LogOut, RefreshCw, Shirt } from 'lucide-react';
+import { OWNER_EMAIL } from '@/lib/firebase';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastProvider';
 
@@ -14,7 +15,7 @@ export function PendingApprovalScreen() {
     setChecking(true);
     try {
       await refreshProfile();
-      showToast('Status akun sudah diperiksa.', 'info');
+      showToast('Status verifikasi akun sudah diperiksa.', 'info');
     } catch {
       showToast('Gagal memeriksa status akun.', 'error');
     } finally {
@@ -32,22 +33,27 @@ export function PendingApprovalScreen() {
           <span className="text-lg font-semibold tracking-tight text-slate-900">A Laundry</span>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
-            <Clock className="w-4 h-4" />
-            <span>Menunggu Aktivasi Akun</span>
+            <Clock className="w-4 h-4 shrink-0" />
+            <span>Menunggu Verifikasi Pemilik</span>
           </div>
           <h1 className="text-xl font-semibold text-slate-900">
-            Permintaan akses karyawan sudah tercatat
+            Permintaan login karyawan sudah terkirim
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Akun Anda (<span className="font-medium text-slate-900">{profile?.email || user?.email}</span>)
-            telah terdaftar. Mohon minta pemilik A Laundry mengaktifkan akun Anda melalui menu{' '}
-            <span className="font-medium text-slate-900">Cabang &amp; Tim</span>.
+            Akun Google Anda (
+            <span className="font-medium text-slate-900">{profile?.email || user?.email}</span>)
+            harus diverifikasi terlebih dahulu oleh pemilik A Laundry (
+            <span className="font-medium text-slate-900">{OWNER_EMAIL}</span>) melalui menu{' '}
+            <span className="font-medium text-slate-900">Pengguna</span>.
+          </p>
+          <p className="text-xs text-slate-500">
+            Halaman ini akan otomatis membuka dashboard begitu akun Anda disetujui.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
           <button
             type="button"
             onClick={handleCheck}

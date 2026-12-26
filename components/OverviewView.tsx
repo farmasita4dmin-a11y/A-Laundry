@@ -10,6 +10,7 @@ import {
   Building2,
   CheckCircle2,
   Shirt,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   formatRupiah,
@@ -19,13 +20,16 @@ import {
   ORDER_STATUS_MAP,
   type LaundryOrder,
 } from '@/lib/types';
+import { useAuth } from './AuthContext';
 import { useDashboardData } from './DashboardDataContext';
 import { PaymentStatusLabel, StatusLabel } from './StatusBadge';
 import { useToast } from './ToastProvider';
 
 interface OverviewViewProps {
   onNewOrder: () => void;
-  onNavigate: (tab: 'pesanan' | 'pelacakan' | 'pelanggan' | 'laporan' | 'cabang') => void;
+  onNavigate: (
+    tab: 'pesanan' | 'pelacakan' | 'pelanggan' | 'laporan' | 'cabang' | 'pengguna'
+  ) => void;
   onOpenReceipt: (order: LaundryOrder) => void;
   onTriggerWaPrompt: (order: LaundryOrder) => void;
 }
@@ -36,10 +40,12 @@ export function OverviewView({
   onOpenReceipt,
   onTriggerWaPrompt,
 }: OverviewViewProps) {
+  const { isOwner } = useAuth();
   const {
     branches,
     orders,
     customers,
+    teamMembers,
     selectedBranchId,
     setSelectedBranchId,
     updateOrderStatus,
@@ -49,6 +55,11 @@ export function OverviewView({
   const { showToast } = useToast();
   const [seeding, setSeeding] = useState(false);
   const [coverErr, setCoverErr] = useState(false);
+
+  const pendingUsersCount = useMemo(
+    () => (isOwner ? teamMembers.filter((m) => m.status === 'pending').length : 0),
+    [isOwner, teamMembers]
+  );
 
   const todayStr = getTodayDateStr();
   const monthStr = getCurrentMonthStr();
@@ -233,6 +244,30 @@ export function OverviewView({
           </p>
         </div>
       </div>
+
+      {/* Owner Pending Employee Verification Notice */}
+      {isOwner && pendingUsersCount > 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-amber-950">
+                {pendingUsersCount} karyawan baru menunggu verifikasi akses
+              </p>
+              <p className="text-xs text-amber-800 mt-0.5">
+                Buka menu Pengguna untuk menyetujui atau menolak permintaan login karyawan.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('pengguna')}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-amber-700 hover:bg-amber-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            Verifikasi Pengguna
+          </button>
+        </div>
+      )}
 
       {/* WA Notification Queue Banner (only if real unfinished WA notices exist) */}
       {kpis.readyUnnotified.length > 0 && (

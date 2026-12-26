@@ -251,11 +251,11 @@ export function BranchesTeamView() {
       <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit max-w-full overflow-x-auto">
         {(
           [
-            { id: 'cabang', label: 'Cabang' },
-            { id: 'tim', label: 'Tim & Akses' },
-            { id: 'layanan', label: 'Daftar Harga' },
-            { id: 'whatsapp', label: 'Template WhatsApp' },
-          ] as const
+            { id: 'cabang' as const, label: 'Cabang' },
+            ...(isOwner ? [{ id: 'tim' as const, label: 'Tim & Akses' }] : []),
+            { id: 'layanan' as const, label: 'Daftar Harga' },
+            { id: 'whatsapp' as const, label: 'Template WhatsApp' },
+          ]
         ).map((tab) => (
           <button
             key={tab.id}
