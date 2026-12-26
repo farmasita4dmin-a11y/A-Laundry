@@ -55,8 +55,8 @@ export function TrackingView({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Papan Pelacakan Real-Time</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-base font-semibold text-[#0D1B1E]">Papan Pelacakan Real-Time</h2>
+          <p className="text-xs text-[#5D7277]">
             Perubahan status langsung terlihat di semua perangkat &amp; cabang. Saat status mencapai{' '}
             <span className="font-medium text-emerald-700">Selesai</span>, notifikasi WhatsApp akan
             disiapkan otomatis.
@@ -71,12 +71,12 @@ export function TrackingView({
             return (
               <div
                 key={stage.key}
-                className="bg-slate-100/80 border border-slate-200 rounded-xl p-3 space-y-3"
+                className="bg-[#EAEFEF]/80 border border-[#E2E8EA] rounded-xl p-3 space-y-3"
               >
                 <div className="flex items-center justify-between px-1">
                   <div className="min-w-0">
                     <h3 className={`text-xs font-semibold ${stage.textColor}`}>{stage.label}</h3>
-                    <p className="text-[11px] text-slate-500 truncate">{stage.description}</p>
+                    <p className="text-[11px] text-[#5D7277] truncate">{stage.description}</p>
                   </div>
                   <span className="text-xs font-mono font-semibold tabular-nums text-slate-600 shrink-0 ml-2">
                     {stageOrders.length}
@@ -85,7 +85,7 @@ export function TrackingView({
 
                 <div className="space-y-2.5">
                   {stageOrders.length === 0 ? (
-                    <div className="py-8 px-3 text-center text-xs text-slate-400 bg-white/60 rounded-lg border border-dashed border-slate-200">
+                    <div className="py-8 px-3 text-center text-xs text-slate-400 bg-white/60 rounded-lg border border-dashed border-[#E2E8EA]">
                       Kosong
                     </div>
                   ) : (
@@ -94,14 +94,14 @@ export function TrackingView({
                       return (
                         <div
                           key={order.id}
-                          className="bg-white border border-slate-200 rounded-lg p-3.5 space-y-2.5"
+                          className="bg-white border border-[#E2E8EA] rounded-lg p-3.5 space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="font-mono text-[11px] font-semibold text-slate-500 tabular-nums">
+                              <p className="font-mono text-[11px] font-semibold text-[#5D7277] tabular-nums">
                                 {order.orderCode}
                               </p>
-                              <p className="text-sm font-semibold text-slate-900 truncate">
+                              <p className="text-sm font-semibold text-[#0D1B1E] truncate">
                                 {order.customerName}
                               </p>
                             </div>
@@ -134,8 +134,8 @@ export function TrackingView({
                             </p>
                           </div>
 
-                          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                            <span className="font-mono text-xs font-semibold tabular-nums text-slate-900">
+                          <div className="flex items-center justify-between pt-2 border-t border-[#EDF2F3]">
+                            <span className="font-mono text-xs font-semibold tabular-nums text-[#0D1B1E]">
                               {formatRupiah(order.totalAmount)}
                             </span>
                             <PaymentStatusLabel status={order.paymentStatus} />
@@ -160,7 +160,7 @@ export function TrackingView({
                               <button
                                 type="button"
                                 onClick={() => handleAdvance(order)}
-                                className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-[#0369A1] bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap"
+                                className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-[11px] font-medium text-[#0F766E] bg-teal-50 hover:bg-teal-100 rounded-md transition-colors whitespace-nowrap"
                               >
                                 {ORDER_STATUS_MAP[next].shortLabel}
                                 <ArrowRight className="w-3 h-3" />

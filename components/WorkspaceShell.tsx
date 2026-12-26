@@ -153,21 +153,21 @@ export function WorkspaceShell() {
   };
 
   const SidebarContent = (
-    <div className="h-full flex flex-col bg-white border-r border-slate-200">
+    <div className="h-full flex flex-col bg-[#0F1F22] border-r border-white/10 text-[#E6EEF0]">
       {/* Brand */}
-      <div className="px-5 h-16 flex items-center justify-between border-b border-slate-200 shrink-0">
+      <div className="px-5 h-16 flex items-center justify-between border-b border-white/10 shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#0369A1] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-[#0D9488] flex items-center justify-center shrink-0 shadow-sm">
             <Shirt className="w-4 h-4 text-white" />
           </div>
-          <span className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
+          <span className="text-base font-bold tracking-tight text-white whitespace-nowrap">
             {settings?.businessName || 'A Laundry'}
           </span>
         </div>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden p-1.5 text-slate-500 hover:bg-slate-100 rounded-md"
+          className="lg:hidden p-1.5 text-[#8DA4A9] hover:bg-white/10 hover:text-white rounded-md transition-colors"
           aria-label="Tutup menu"
         >
           <X className="w-4 h-4" />
@@ -175,31 +175,33 @@ export function WorkspaceShell() {
       </div>
 
       {/* Global Branch Switcher (Locked for employees) */}
-      <div className="px-4 py-3 border-b border-slate-100">
-        <label className="block text-[11px] font-medium text-slate-500 mb-1">
+      <div className="px-4 py-3.5 border-b border-white/10">
+        <label className="block text-[11px] font-medium text-[#8DA4A9] mb-1.5 tracking-wide">
           {!isOwner ? 'Cabang Tugas' : 'Filter Cabang Aktif'}
         </label>
         {!isOwner ? (
           lockedBranch ? (
-            <div className="px-2.5 py-2 bg-sky-50/70 border border-sky-200 rounded-lg">
-              <p className="text-xs font-semibold text-slate-900 truncate">{lockedBranch.name}</p>
-              <p className="text-[11px] text-slate-500 font-mono">{lockedBranch.code}</p>
+            <div className="px-3 py-2 bg-white/8 border border-white/10 rounded-lg">
+              <p className="text-xs font-semibold text-white truncate">{lockedBranch.name}</p>
+              <p className="text-[11px] text-[#5EEAD4] font-mono mt-0.5">{lockedBranch.code}</p>
             </div>
           ) : (
-            <div className="px-2.5 py-2 bg-amber-50 border border-amber-200 rounded-lg">
-              <p className="text-xs font-semibold text-amber-900">Belum Ditentukan</p>
-              <p className="text-[11px] text-amber-700">Hubungi pemilik</p>
+            <div className="px-3 py-2 bg-amber-500/15 border border-amber-400/30 rounded-lg">
+              <p className="text-xs font-semibold text-amber-200">Belum Ditentukan</p>
+              <p className="text-[11px] text-amber-300/80">Hubungi pemilik</p>
             </div>
           )
         ) : (
           <select
             value={selectedBranchId}
             onChange={(e) => setSelectedBranchId(e.target.value)}
-            className="w-full px-2.5 py-2 text-xs font-medium bg-[#F8FAFC] border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-[#0369A1]"
+            className="w-full px-2.5 py-2 text-xs font-medium bg-white/8 border border-white/15 rounded-lg text-white focus:outline-none focus:border-[#2DD4BF] transition-colors"
           >
-            <option value="all">Semua Cabang ({branches.length})</option>
+            <option value="all" className="text-[#0D1B1E] bg-white">
+              Semua Cabang ({branches.length})
+            </option>
             {branches.map((b) => (
-              <option key={b.id} value={b.id}>
+              <option key={b.id} value={b.id} className="text-[#0D1B1E] bg-white">
                 {b.name}
               </option>
             ))}
@@ -208,7 +210,7 @@ export function WorkspaceShell() {
       </div>
 
       {/* Nav Links (Role-scoped: owner gets full access, staff gets ringkasan, pesanan, pelacakan, pelanggan) */}
-      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+      <nav className="flex-1 overflow-y-auto px-3 py-3.5 space-y-1">
         {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = effectiveTab === item.id;
@@ -222,16 +224,16 @@ export function WorkspaceShell() {
               }}
               className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-sky-50 text-[#0369A1]'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  ? 'bg-white/10 text-white'
+                  : 'text-[#A3B7BC] hover:bg-white/5 hover:text-white'
               }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#2DD4BF]' : ''}`} />
                 <span>{item.label}</span>
               </span>
               {item.id === 'pengguna' && pendingUserCount > 0 && (
-                <span className="text-xs font-mono font-semibold tabular-nums text-amber-700 shrink-0">
+                <span className="text-xs font-mono font-semibold tabular-nums text-amber-300 shrink-0">
                   {pendingUserCount}
                 </span>
               )}
@@ -241,19 +243,19 @@ export function WorkspaceShell() {
       </nav>
 
       {/* Account Footer */}
-      <div className="p-4 border-t border-slate-200 space-y-3 shrink-0">
+      <div className="p-4 border-t border-white/10 space-y-3 shrink-0">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-slate-900 truncate">
+          <p className="text-sm font-semibold text-white truncate">
             {profile?.displayName || user?.displayName || 'Pengguna'}
           </p>
-          <p className="text-xs text-slate-500 truncate">
+          <p className="text-xs text-[#8DA4A9] truncate">
             {isOwner ? 'Pemilik' : 'Karyawan'} · {profile?.email || user?.email}
           </p>
         </div>
         <button
           type="button"
           onClick={logOut}
-          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-[#E6EEF0] bg-white/5 border border-white/15 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
         >
           <LogOut className="w-3.5 h-3.5" />
           Keluar
@@ -263,7 +265,7 @@ export function WorkspaceShell() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex no-print-wrapper">
+    <div className="min-h-screen bg-[#F4F7F7] flex no-print-wrapper">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 fixed inset-y-0 left-0 z-30 no-print">
         {SidebarContent}
@@ -278,7 +280,7 @@ export function WorkspaceShell() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute inset-0 bg-slate-950/40"
+              className="absolute inset-0 bg-[#0B1618]/55"
             />
             <motion.aside
               initial={{ x: -264 }}
@@ -296,22 +298,22 @@ export function WorkspaceShell() {
       {/* Main Content */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
+        <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-[#E2E8EA] px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg shrink-0"
+              className="lg:hidden p-2 text-[#52666B] hover:bg-slate-100 rounded-lg shrink-0 transition-colors"
               aria-label="Buka menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-semibold text-slate-900 truncate leading-tight">
+              <h1 className="text-base sm:text-lg font-semibold text-[#0D1B1E] truncate leading-tight">
                 {headerTitle}
               </h1>
               {!isOwner && (
-                <p className="text-xs text-[#0369A1] font-medium truncate flex items-center gap-1 mt-0.5">
+                <p className="text-xs text-[#0F766E] font-medium truncate flex items-center gap-1 mt-0.5">
                   <Building2 className="w-3 h-3 shrink-0" />
                   <span>
                     {lockedBranch
@@ -329,7 +331,7 @@ export function WorkspaceShell() {
               <button
                 type="button"
                 onClick={() => setOrderModalOpen(true)}
-                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span className="hidden sm:inline">Pesanan Baru</span>
@@ -352,10 +354,10 @@ export function WorkspaceShell() {
                 <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mx-auto">
                   <Building2 className="w-5 h-5" />
                 </div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-[#0D1B1E]">
                   Cabang Tugas Belum Ditentukan
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-[#5D7277] leading-relaxed">
                   Akun karyawan Anda sudah aktif, namun pemilik belum menetapkan cabang penempatan.
                   Anda hanya dapat melihat dan mencatat transaksi pada cabang yang sudah ditentukan.
                 </p>

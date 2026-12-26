@@ -53,14 +53,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 toast.type === 'error'
                   ? 'border-red-200 text-red-900'
                   : toast.type === 'info'
-                    ? 'border-sky-200 text-slate-800'
+                    ? 'border-teal-200 text-slate-800'
                     : 'border-emerald-200 text-slate-800'
               }`}
             >
               {toast.type === 'error' ? (
                 <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
               ) : toast.type === 'info' ? (
-                <Info className="w-4 h-4 text-[#0369A1] shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
               ) : (
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               )}

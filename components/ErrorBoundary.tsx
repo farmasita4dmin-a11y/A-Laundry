@@ -41,11 +41,11 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-3 text-red-700">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h2 className="text-base font-semibold text-slate-900">Terjadi Kendala</h2>
+              <h2 className="text-base font-semibold text-[#0D1B1E]">Terjadi Kendala</h2>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">{friendly}</p>
             <button
@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 this.setState({ hasError: false, message: '' });
                 if (typeof window !== 'undefined') window.location.reload();
               }}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <RefreshCw className="w-4 h-4" />
               Muat Ulang

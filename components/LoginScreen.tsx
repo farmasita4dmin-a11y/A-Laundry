@@ -49,7 +49,7 @@ export function LoginScreen() {
     : -1;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+    <div className="min-h-screen bg-[#F4F7F7] grid grid-cols-1 lg:grid-cols-12 items-stretch">
       {/* Left Visual Column */}
       <div className="relative hidden lg:block lg:col-span-5 xl:col-span-6 overflow-hidden bg-slate-900">
         {!imgError ? (
@@ -64,14 +64,14 @@ export function LoginScreen() {
             className="object-cover"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0C4A6E] via-[#0369A1] to-slate-900 flex items-center justify-center">
-            <Shirt className="w-24 h-24 text-white/25" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0F1F22] via-[#0F4C4A] to-[#0F766E] flex items-center justify-center">
+            <Shirt className="w-24 h-24 text-white/20" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/35 to-slate-950/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#091416]/90 via-[#0F2427]/45 to-[#091416]/25" />
         <div className="relative z-10 h-full flex flex-col justify-between p-10 xl:p-14 text-white">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-[#0D9488] flex items-center justify-center shadow-sm">
               <Shirt className="w-5 h-5 text-white" />
             </div>
             <span className="text-xl font-semibold tracking-tight whitespace-nowrap">A Laundry</span>
@@ -97,7 +97,7 @@ export function LoginScreen() {
       </div>
 
       {/* Right Login & Tracking Column */}
-      <div className="relative lg:col-span-7 xl:col-span-6 flex flex-col justify-center px-6 pt-20 pb-12 sm:px-12 xl:px-20 bg-[#F8FAFC]">
+      <div className="relative lg:col-span-7 xl:col-span-6 flex flex-col justify-center px-6 pt-20 pb-12 sm:px-12 xl:px-20 bg-[#F4F7F7]">
         <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
           <PWAInstallButton />
         </div>
@@ -109,15 +109,15 @@ export function LoginScreen() {
         >
           {/* Mobile Brand */}
           <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="w-9 h-9 rounded-lg bg-[#0369A1] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-[#0F766E] flex items-center justify-center">
               <Shirt className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-semibold tracking-tight text-slate-900">A Laundry</span>
+            <span className="text-xl font-semibold tracking-tight text-[#0D1B1E]">A Laundry</span>
           </div>
 
           {/* Login Block */}
           <div className="space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 [text-wrap:balance]">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0D1B1E] [text-wrap:balance]">
               Masuk ke Dashboard A Laundry
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -127,12 +127,12 @@ export function LoginScreen() {
             </p>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+          <div className="bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4">
             <button
               type="button"
               onClick={signInWithGoogle}
               disabled={authLoading}
-              className="w-full flex items-center justify-center gap-2.5 px-5 py-3 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+              className="w-full flex items-center justify-center gap-2.5 px-5 py-3 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
             >
               <LogIn className="w-4 h-4 shrink-0" />
               {authLoading ? 'Menghubungkan...' : 'Masuk dengan Akun Google'}
@@ -166,7 +166,7 @@ export function LoginScreen() {
               </div>
             )}
 
-            <div className="pt-1 flex items-center justify-between text-xs text-slate-500">
+            <div className="pt-1 flex items-center justify-between text-xs text-[#5D7277]">
               <span>Pemilik &amp; Karyawan Terverifikasi</span>
               <span aria-hidden="true">·</span>
               <span>Firebase Real-Time</span>
@@ -174,10 +174,10 @@ export function LoginScreen() {
           </div>
 
           {/* Public Receipt Code Tracker (PII-free) */}
-          <div className="pt-6 border-t border-slate-200 space-y-4">
+          <div className="pt-6 border-t border-[#E2E8EA] space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Lacak Status Cucian</h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h3 className="text-sm font-semibold text-[#0D1B1E]">Lacak Status Cucian</h3>
+              <p className="text-xs text-[#5D7277] mt-0.5">
                 Pelanggan dapat memasukkan kode nota tanpa login untuk melihat progres cucian.
               </p>
             </div>
@@ -190,13 +190,13 @@ export function LoginScreen() {
                   value={trackingCode}
                   onChange={(e) => setTrackingCode(e.target.value)}
                   placeholder="Contoh: PST-261225-1234"
-                  className="w-full pl-9 pr-3 py-2.5 text-sm font-mono uppercase bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20 focus:border-[#0369A1]"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm font-mono uppercase bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={trackingLoading}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-[#0D1B1E] bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 {trackingLoading ? 'Mencari...' : 'Lacak'}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -210,13 +210,13 @@ export function LoginScreen() {
             )}
 
             {trackingResult && (
-              <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+              <div className="bg-white border border-[#E2E8EA] rounded-xl p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                    <p className="font-mono text-sm font-semibold text-[#0D1B1E] tabular-nums">
                       {trackingResult.orderCode}
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#5D7277] mt-0.5">
                       {trackingResult.branchName} · {trackingResult.totalQtyLabel}
                     </p>
                   </div>
@@ -228,10 +228,10 @@ export function LoginScreen() {
                     <div key={step.key} className="space-y-1">
                       <div
                         className={`h-1.5 rounded-full ${
-                          idx <= activeStatusIdx ? 'bg-[#0369A1]' : 'bg-slate-200'
+                          idx <= activeStatusIdx ? 'bg-[#0F766E]' : 'bg-slate-200'
                         }`}
                       />
-                      <p className="text-[10px] text-slate-500 truncate hidden sm:block">
+                      <p className="text-[10px] text-[#5D7277] truncate hidden sm:block">
                         {step.shortLabel}
                       </p>
                     </div>

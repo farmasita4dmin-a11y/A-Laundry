@@ -29,7 +29,7 @@ export function DeleteOrderModal({ order, onConfirm, onClose }: DeleteOrderModal
     <AnimatePresence>
       {order && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 no-print"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50 no-print"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-order-title"
@@ -43,14 +43,14 @@ export function DeleteOrderModal({ order, onConfirm, onClose }: DeleteOrderModal
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.15 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden"
+            className="w-full max-w-md bg-white border border-[#E2E8EA] rounded-xl shadow-xl overflow-hidden"
           >
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[#E2E8EA] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0">
                   <Trash2 className="w-4 h-4" />
                 </div>
-                <h2 id="delete-order-title" className="text-base font-semibold text-slate-900">
+                <h2 id="delete-order-title" className="text-base font-semibold text-[#0D1B1E]">
                   Hapus Pesanan
                 </h2>
               </div>
@@ -58,7 +58,7 @@ export function DeleteOrderModal({ order, onConfirm, onClose }: DeleteOrderModal
                 type="button"
                 disabled={deleting}
                 onClick={onClose}
-                className="p-1.5 text-slate-500 hover:bg-slate-100 rounded-lg disabled:opacity-50"
+                className="p-1.5 text-[#5D7277] hover:bg-slate-100 rounded-lg disabled:opacity-50"
                 aria-label="Tutup konfirmasi"
               >
                 <X className="w-4 h-4" />
@@ -71,46 +71,46 @@ export function DeleteOrderModal({ order, onConfirm, onClose }: DeleteOrderModal
                 pelacakannya secara permanen.
               </p>
 
-              <div className="bg-[#F8FAFC] border border-slate-200 rounded-lg p-3.5 space-y-1.5 text-xs">
+              <div className="bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg p-3.5 space-y-1.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Kode Nota</span>
-                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                  <span className="text-[#5D7277]">Kode Nota</span>
+                  <span className="font-mono font-semibold text-[#0D1B1E] tabular-nums">
                     {order.orderCode}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Pelanggan</span>
-                  <span className="font-medium text-slate-900 truncate max-w-[220px]">
+                  <span className="text-[#5D7277]">Pelanggan</span>
+                  <span className="font-medium text-[#0D1B1E] truncate max-w-[220px]">
                     {order.customerName}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Cabang</span>
+                  <span className="text-[#5D7277]">Cabang</span>
                   <span className="text-slate-700 truncate max-w-[220px]">
                     {order.branchName}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Tanggal</span>
+                  <span className="text-[#5D7277]">Tanggal</span>
                   <span className="text-slate-700 tabular-nums">
                     {formatDateIndo(order.orderDate)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200">
-                  <span className="text-slate-500">Total Tagihan</span>
-                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E2E8EA]">
+                  <span className="text-[#5D7277]">Total Tagihan</span>
+                  <span className="font-mono font-semibold text-[#0D1B1E] tabular-nums">
                     {formatRupiah(order.totalAmount)}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+            <div className="px-5 py-3.5 bg-slate-50 border-t border-[#E2E8EA] flex items-center justify-end gap-2">
               <button
                 type="button"
                 disabled={deleting}
                 onClick={onClose}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-50 rounded-lg transition-colors"
+                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] hover:bg-slate-100 disabled:opacity-50 rounded-lg transition-colors"
               >
                 Batal
               </button>

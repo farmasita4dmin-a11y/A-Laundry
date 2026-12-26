@@ -6,9 +6,21 @@
 }
 
 @layer base {
+  html {
+    background-color: #F4F7F7;
+    color: #0D1B1E;
+  }
+
   body {
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #F4F7F7;
+    color: #0D1B1E;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #CCFBF1;
+    color: #115E59;
   }
 }
 

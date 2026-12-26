@@ -24,13 +24,13 @@ export function PendingApprovalScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-8 space-y-6">
+    <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center p-6">
+      <div className="max-w-md w-full bg-white border border-[#E2E8EA] rounded-xl p-8 space-y-6">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-[#0369A1] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-[#0F766E] flex items-center justify-center">
             <Shirt className="w-5 h-5 text-white" />
           </div>
-          <span className="text-lg font-semibold tracking-tight text-slate-900">A Laundry</span>
+          <span className="text-lg font-semibold tracking-tight text-[#0D1B1E]">A Laundry</span>
         </div>
 
         <div className="space-y-2.5">
@@ -38,17 +38,17 @@ export function PendingApprovalScreen() {
             <Clock className="w-4 h-4 shrink-0" />
             <span>Menunggu Verifikasi Pemilik</span>
           </div>
-          <h1 className="text-xl font-semibold text-slate-900">
+          <h1 className="text-xl font-semibold text-[#0D1B1E]">
             Permintaan login karyawan sudah terkirim
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
             Akun Google Anda (
-            <span className="font-medium text-slate-900">{profile?.email || user?.email}</span>)
+            <span className="font-medium text-[#0D1B1E]">{profile?.email || user?.email}</span>)
             harus diverifikasi terlebih dahulu oleh pemilik A Laundry (
-            <span className="font-medium text-slate-900">{OWNER_EMAIL}</span>) melalui menu{' '}
-            <span className="font-medium text-slate-900">Pengguna</span>.
+            <span className="font-medium text-[#0D1B1E]">{OWNER_EMAIL}</span>) melalui menu{' '}
+            <span className="font-medium text-[#0D1B1E]">Pengguna</span>.
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#5D7277]">
             Halaman ini akan otomatis membuka dashboard begitu akun Anda disetujui.
           </p>
         </div>
@@ -58,7 +58,7 @@ export function PendingApprovalScreen() {
             type="button"
             onClick={handleCheck}
             disabled={checking}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
           >
             <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
             {checking ? 'Memeriksa...' : 'Cek Status'}
@@ -66,7 +66,7 @@ export function PendingApprovalScreen() {
           <button
             type="button"
             onClick={logOut}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
           >
             <LogOut className="w-4 h-4" />
             Keluar

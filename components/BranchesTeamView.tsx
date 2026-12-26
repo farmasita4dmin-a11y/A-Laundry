@@ -263,8 +263,8 @@ export function BranchesTeamView() {
             onClick={() => setSubTab(tab.id)}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               subTab === tab.id
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-[#0D1B1E] shadow-sm'
+                : 'text-slate-600 hover:text-[#0D1B1E]'
             }`}
           >
             {tab.label}
@@ -277,15 +277,15 @@ export function BranchesTeamView() {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">Kelola Cabang A Laundry</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-base font-semibold text-[#0D1B1E]">Kelola Cabang A Laundry</h2>
+              <p className="text-xs text-[#5D7277]">
                 Setiap cabang baru otomatis tersinkronisasi real-time dengan seluruh dashboard.
               </p>
             </div>
             <button
               type="button"
               onClick={openAddBranch}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               Tambah Cabang
@@ -293,9 +293,9 @@ export function BranchesTeamView() {
           </div>
 
           {branches.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
-              <p className="text-sm font-medium text-slate-900">Belum ada cabang</p>
-              <p className="text-xs text-slate-500">
+            <div className="bg-white border border-[#E2E8EA] rounded-xl p-10 text-center space-y-2">
+              <p className="text-sm font-medium text-[#0D1B1E]">Belum ada cabang</p>
+              <p className="text-xs text-[#5D7277]">
                 Klik tombol Tambah Cabang untuk mendaftarkan lokasi laundry pertama Anda.
               </p>
             </div>
@@ -309,27 +309,27 @@ export function BranchesTeamView() {
                 return (
                   <div
                     key={b.id}
-                    className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4"
+                    className="bg-white border border-[#E2E8EA] rounded-xl p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <Building2 className="w-4 h-4 text-[#0369A1] shrink-0" />
-                          <h3 className="text-sm font-semibold text-slate-900 truncate">{b.name}</h3>
+                          <Building2 className="w-4 h-4 text-[#0F766E] shrink-0" />
+                          <h3 className="text-sm font-semibold text-[#0D1B1E] truncate">{b.name}</h3>
                         </div>
-                        <span className="font-mono text-[11px] font-semibold text-slate-500 shrink-0">
+                        <span className="font-mono text-[11px] font-semibold text-[#5D7277] shrink-0">
                           {b.code}
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 leading-relaxed">{b.address}</p>
-                      <div className="text-xs text-slate-500 space-y-0.5 tabular-nums">
+                      <div className="text-xs text-[#5D7277] space-y-0.5 tabular-nums">
                         <p>WA/Telp: {b.phone}</p>
                         <p>Penanggung Jawab: {b.managerName}</p>
                         <p>Jam Buka: {b.openHours}</p>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-[#EDF2F3] flex items-center justify-between gap-2">
                       <span className="text-xs text-slate-600 tabular-nums">
                         {activeCount} aktif · {count} total nota
                       </span>
@@ -337,7 +337,7 @@ export function BranchesTeamView() {
                         <button
                           type="button"
                           onClick={() => openEditBranch(b)}
-                          className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md"
+                          className="p-1.5 text-[#5D7277] hover:text-[#0D1B1E] hover:bg-slate-100 rounded-md"
                           title="Edit cabang"
                         >
                           <Pencil className="w-4 h-4" />
@@ -375,11 +375,11 @@ export function BranchesTeamView() {
           {isOwner && (
             <form
               onSubmit={handleInvite}
-              className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
+              className="bg-white border border-[#E2E8EA] rounded-xl p-5 space-y-4"
             >
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">Undang Karyawan Baru</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-sm font-semibold text-[#0D1B1E]">Undang Karyawan Baru</h3>
+                <p className="text-xs text-[#5D7277]">
                   Masukkan email Google karyawan. Setelah login, mereka langsung mendapat dashboard
                   lengkap yang sama seperti pemilik.
                 </p>
@@ -391,7 +391,7 @@ export function BranchesTeamView() {
                   value={invName}
                   onChange={(e) => setInvName(e.target.value)}
                   placeholder="Nama karyawan"
-                  className="px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                  className="px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                 />
                 <input
                   type="email"
@@ -399,12 +399,12 @@ export function BranchesTeamView() {
                   value={invEmail}
                   onChange={(e) => setInvEmail(e.target.value)}
                   placeholder="email@gmail.com"
-                  className="px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                  className="px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                 />
                 <select
                   value={invBranch}
                   onChange={(e) => setInvBranch(e.target.value)}
-                  className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                  className="px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                 >
                   <option value="">Semua Cabang</option>
                   {branches.map((b) => (
@@ -416,7 +416,7 @@ export function BranchesTeamView() {
                 <button
                   type="submit"
                   disabled={inviting}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg whitespace-nowrap"
                 >
                   <UserPlus className="w-4 h-4" />
                   {inviting ? 'Mengirim...' : 'Undang'}
@@ -425,24 +425,24 @@ export function BranchesTeamView() {
             </form>
           )}
 
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200">
-              <h3 className="text-sm font-semibold text-slate-900">Daftar Pemilik &amp; Karyawan</h3>
+          <div className="bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E2E8EA]">
+              <h3 className="text-sm font-semibold text-[#0D1B1E]">Daftar Pemilik &amp; Karyawan</h3>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#EDF2F3]">
               {teamMembers.map((m) => (
                 <div
                   key={m.id}
                   className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-[#0D1B1E]">
                       {m.displayName}
                       {m.uid === user?.uid && (
                         <span className="text-xs text-slate-400 font-normal"> · Anda</span>
                       )}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#5D7277]">
                       {m.email} · {m.role === 'owner' ? 'Pemilik' : 'Karyawan'} ·{' '}
                       <span
                         className={
@@ -489,11 +489,11 @@ export function BranchesTeamView() {
           </div>
 
           {isOwner && teamInvites.filter((i) => i.status === 'invited').length > 0 && (
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-200">
-                <h3 className="text-sm font-semibold text-slate-900">Undangan Belum Masuk</h3>
+            <div className="bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E2E8EA]">
+                <h3 className="text-sm font-semibold text-[#0D1B1E]">Undangan Belum Masuk</h3>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#EDF2F3]">
                 {teamInvites
                   .filter((i) => i.status === 'invited')
                   .map((inv) => (
@@ -502,8 +502,8 @@ export function BranchesTeamView() {
                       className="px-5 py-3 flex items-center justify-between gap-3 text-sm"
                     >
                       <div>
-                        <p className="font-medium text-slate-900">{inv.displayName}</p>
-                        <p className="text-xs text-slate-500">{inv.email}</p>
+                        <p className="font-medium text-[#0D1B1E]">{inv.displayName}</p>
+                        <p className="text-xs text-[#5D7277]">{inv.email}</p>
                       </div>
                       <button
                         type="button"
@@ -528,47 +528,47 @@ export function BranchesTeamView() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">Katalog Tarif Layanan</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-base font-semibold text-[#0D1B1E]">Katalog Tarif Layanan</h2>
+              <p className="text-xs text-[#5D7277]">
                 Layanan aktif akan tampil sebagai tombol tambah cepat saat membuat pesanan.
               </p>
             </div>
             <button
               type="button"
               onClick={openAddSvc}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               Tambah Layanan
             </button>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
             {servicePrices.length === 0 ? (
-              <div className="p-10 text-center text-sm text-slate-500">
+              <div className="p-10 text-center text-sm text-[#5D7277]">
                 Belum ada tarif khusus. Sistem menggunakan daftar layanan standar sementara.
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#EDF2F3]">
                 {servicePrices.map((s) => (
                   <div
                     key={s.id}
                     className="px-5 py-3.5 flex items-center justify-between gap-4 text-sm"
                   >
                     <div>
-                      <p className="font-medium text-slate-900">{s.name}</p>
-                      <p className="text-xs text-slate-500 tabular-nums">
+                      <p className="font-medium text-[#0D1B1E]">{s.name}</p>
+                      <p className="text-xs text-[#5D7277] tabular-nums">
                         Estimasi {s.durationHours} jam · {s.isActive ? 'Aktif' : 'Nonaktif'}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono font-semibold tabular-nums text-slate-900">
+                      <span className="font-mono font-semibold tabular-nums text-[#0D1B1E]">
                         {formatRupiah(s.price)} / {s.unit}
                       </span>
                       <button
                         type="button"
                         onClick={() => openEditSvc(s)}
-                        className="p-1.5 text-slate-500 hover:bg-slate-100 rounded-md"
+                        className="p-1.5 text-[#5D7277] hover:bg-slate-100 rounded-md"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -597,13 +597,13 @@ export function BranchesTeamView() {
       {subTab === 'whatsapp' && (
         <form
           onSubmit={handleSaveSettings}
-          className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 max-w-2xl"
+          className="bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-5 max-w-2xl"
         >
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[#0D1B1E]">
               Pengaturan Notifikasi WhatsApp Otomatis
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#5D7277] mt-0.5">
               Variabel yang tersedia: <code className="font-mono">{'{nama}'}</code>,{' '}
               <code className="font-mono">{'{bisnis}'}</code>,{' '}
               <code className="font-mono">{'{cabang}'}</code>,{' '}
@@ -622,7 +622,7 @@ export function BranchesTeamView() {
               type="text"
               value={businessName}
               onChange={(e) => setBusinessNameDraft(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+              className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
             />
           </div>
 
@@ -631,7 +631,7 @@ export function BranchesTeamView() {
               type="checkbox"
               checked={autoPromptWa}
               onChange={(e) => setAutoPromptWaDraft(e.target.checked)}
-              className="w-4 h-4 accent-[#0369A1] rounded"
+              className="w-4 h-4 accent-[#0F766E] rounded"
             />
             <span>Otomatis buka dialog kirim WhatsApp saat status pesanan diubah ke Selesai</span>
           </label>
@@ -644,7 +644,7 @@ export function BranchesTeamView() {
               rows={6}
               value={waReady}
               onChange={(e) => setWaReadyDraft(e.target.value)}
-              className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+              className="w-full px-3 py-2.5 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
             />
           </div>
 
@@ -656,14 +656,14 @@ export function BranchesTeamView() {
               rows={6}
               value={waReceipt}
               onChange={(e) => setWaReceiptDraft(e.target.value)}
-              className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+              className="w-full px-3 py-2.5 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
             />
           </div>
 
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg"
           >
             <Save className="w-4 h-4" />
             {savingSettings ? 'Menyimpan...' : 'Simpan Pengaturan'}
@@ -675,7 +675,7 @@ export function BranchesTeamView() {
       <AnimatePresence>
         {branchModalOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50"
             onClick={() => setBranchModalOpen(false)}
           >
             <motion.form
@@ -684,10 +684,10 @@ export function BranchesTeamView() {
               exit={{ opacity: 0, scale: 0.98 }}
               onClick={(e) => e.stopPropagation()}
               onSubmit={handleSaveBranch}
-              className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+              className="w-full max-w-md bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-[#0D1B1E]">
                   {editingBranch ? 'Edit Cabang' : 'Tambah Cabang Baru'}
                 </h3>
                 <button
@@ -708,7 +708,7 @@ export function BranchesTeamView() {
                       value={bName}
                       onChange={(e) => setBName(e.target.value)}
                       placeholder="A Laundry Kemang"
-                      className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                      className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                     />
                   </div>
                   <div className="space-y-1">
@@ -720,7 +720,7 @@ export function BranchesTeamView() {
                       value={bCode}
                       onChange={(e) => setBCode(e.target.value.toUpperCase())}
                       placeholder="KMG"
-                      className="w-full px-3 py-2 text-sm font-mono uppercase border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                      className="w-full px-3 py-2 text-sm font-mono uppercase border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                     />
                   </div>
                 </div>
@@ -731,7 +731,7 @@ export function BranchesTeamView() {
                     required
                     value={bAddress}
                     onChange={(e) => setBAddress(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                    className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -743,7 +743,7 @@ export function BranchesTeamView() {
                       value={bPhone}
                       onChange={(e) => setBPhone(e.target.value)}
                       placeholder="0812..."
-                      className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                     />
                   </div>
                   <div className="space-y-1">
@@ -754,7 +754,7 @@ export function BranchesTeamView() {
                       value={bHours}
                       onChange={(e) => setBHours(e.target.value)}
                       placeholder="08:00 - 21:00"
-                      className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                      className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                     />
                   </div>
                 </div>
@@ -766,7 +766,7 @@ export function BranchesTeamView() {
                     value={bManager}
                     onChange={(e) => setBManager(e.target.value)}
                     placeholder="Nama kepala cabang"
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                    className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                   />
                 </div>
               </div>
@@ -774,14 +774,14 @@ export function BranchesTeamView() {
                 <button
                   type="button"
                   onClick={() => setBranchModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg"
+                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] rounded-lg"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingBranch}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg"
                 >
                   {savingBranch ? 'Menyimpan...' : 'Simpan'}
                 </button>
@@ -795,7 +795,7 @@ export function BranchesTeamView() {
       <AnimatePresence>
         {svcModalOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50"
             onClick={() => setSvcModalOpen(false)}
           >
             <motion.form
@@ -804,10 +804,10 @@ export function BranchesTeamView() {
               exit={{ opacity: 0, scale: 0.98 }}
               onClick={(e) => e.stopPropagation()}
               onSubmit={handleSaveSvc}
-              className="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+              className="w-full max-w-sm bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-[#0D1B1E]">
                   {editingSvc ? 'Edit Layanan' : 'Tambah Layanan'}
                 </h3>
                 <button
@@ -827,7 +827,7 @@ export function BranchesTeamView() {
                     value={sName}
                     onChange={(e) => setSName(e.target.value)}
                     placeholder="Cuci Komplit Express"
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                    className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -836,7 +836,7 @@ export function BranchesTeamView() {
                     <select
                       value={sUnit}
                       onChange={(e) => setSUnit(e.target.value as ServiceUnit)}
-                      className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg"
+                      className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg"
                     >
                       <option value="kg">kg</option>
                       <option value="pcs">pcs</option>
@@ -852,7 +852,7 @@ export function BranchesTeamView() {
                       step="500"
                       value={sPrice}
                       onChange={(e) => setSPrice(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E2E8EA] rounded-lg"
                     />
                   </div>
                 </div>
@@ -864,7 +864,7 @@ export function BranchesTeamView() {
                     max="720"
                     value={sHours}
                     onChange={(e) => setSHours(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg"
+                    className="w-full px-3 py-2 text-sm font-mono border border-[#E2E8EA] rounded-lg"
                   />
                 </div>
               </div>
@@ -872,14 +872,14 @@ export function BranchesTeamView() {
                 <button
                   type="button"
                   onClick={() => setSvcModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg"
+                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] rounded-lg"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingSvc}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg"
                 >
                   {savingSvc ? 'Menyimpan...' : 'Simpan'}
                 </button>

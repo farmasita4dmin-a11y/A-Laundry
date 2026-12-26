@@ -155,17 +155,17 @@ export function OverviewView({
       <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 bg-white border border-slate-200 rounded-xl animate-pulse" />
+            <div key={i} className="h-24 bg-white border border-[#E2E8EA] rounded-xl animate-pulse" />
           ))}
         </div>
-        <div className="h-72 bg-white border border-slate-200 rounded-xl animate-pulse" />
+        <div className="h-72 bg-white border border-[#E2E8EA] rounded-xl animate-pulse" />
       </div>
     );
   }
 
   if (branches.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
         <div className="relative h-52 sm:h-64 bg-slate-900">
           {!coverErr ? (
             <Image
@@ -178,7 +178,7 @@ export function OverviewView({
               className="object-cover"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0369A1] to-slate-900 flex items-center justify-center">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0F766E] to-slate-900 flex items-center justify-center">
               <Shirt className="w-16 h-16 text-white/30" />
             </div>
           )}
@@ -193,7 +193,7 @@ export function OverviewView({
         </div>
         <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-[#0D1B1E]">
               {isOwner ? 'Siapkan Cabang Pertama Anda' : 'Belum Ada Cabang Aktif'}
             </h3>
             <p className="text-sm text-slate-600">
@@ -208,14 +208,14 @@ export function OverviewView({
                 type="button"
                 onClick={handleSeed}
                 disabled={seeding}
-                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg whitespace-nowrap"
+                className="px-4 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg whitespace-nowrap"
               >
                 {seeding ? 'Menyiapkan...' : 'Isi Data Awal (Demo)'}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('cabang')}
-                className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg whitespace-nowrap"
               >
                 Tambah Cabang Manual
               </button>
@@ -230,27 +230,27 @@ export function OverviewView({
     <div className="space-y-6">
       {/* Assigned Branch Banner for Employees */}
       {!isOwner && assignedBranch && (
-        <div className="bg-white border border-sky-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white border border-teal-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-lg bg-sky-50 text-[#0369A1] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-teal-50 text-[#0F766E] flex items-center justify-center shrink-0">
               <Building2 className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-[#0369A1] uppercase tracking-wide">
+              <p className="text-[11px] font-medium text-[#0F766E] uppercase tracking-wide">
                 Cabang Tugas Anda
               </p>
-              <h2 className="text-base font-semibold text-slate-900 truncate">
+              <h2 className="text-base font-semibold text-[#0D1B1E] truncate">
                 {assignedBranch.name}{' '}
-                <span className="font-mono text-xs font-medium text-slate-500">
+                <span className="font-mono text-xs font-medium text-[#5D7277]">
                   ({assignedBranch.code})
                 </span>
               </h2>
-              <p className="text-xs text-slate-500 truncate mt-0.5">
+              <p className="text-xs text-[#5D7277] truncate mt-0.5">
                 {assignedBranch.address} · Buka {assignedBranch.openHours}
               </p>
             </div>
           </div>
-          <span className="text-xs text-slate-500 whitespace-nowrap shrink-0">
+          <span className="text-xs text-[#5D7277] whitespace-nowrap shrink-0">
             Akses khusus cabang ini
           </span>
         </div>
@@ -258,41 +258,41 @@ export function OverviewView({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
-          <p className="text-xs font-medium text-slate-500">Pendapatan Hari Ini</p>
-          <p className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+        <div className="bg-white border border-[#E2E8EA] rounded-xl p-5 space-y-1.5">
+          <p className="text-xs font-medium text-[#5D7277]">Pendapatan Hari Ini</p>
+          <p className="text-2xl font-semibold font-mono tabular-nums text-[#0D1B1E]">
             {formatRupiah(kpis.todayRevenue)}
           </p>
-          <p className="text-xs text-slate-500 tabular-nums">
+          <p className="text-xs text-[#5D7277] tabular-nums">
             {kpis.todayOrdersCount} pesanan masuk hari ini
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
-          <p className="text-xs font-medium text-slate-500">Pendapatan Bulan Ini</p>
-          <p className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+        <div className="bg-white border border-[#E2E8EA] rounded-xl p-5 space-y-1.5">
+          <p className="text-xs font-medium text-[#5D7277]">Pendapatan Bulan Ini</p>
+          <p className="text-2xl font-semibold font-mono tabular-nums text-[#0D1B1E]">
             {formatRupiah(kpis.monthRevenue)}
           </p>
-          <p className="text-xs text-slate-500 tabular-nums truncate">
+          <p className="text-xs text-[#5D7277] tabular-nums truncate">
             {selectedBranchObj ? selectedBranchObj.name : `${branches.length} cabang`} ·{' '}
             {scopedCustomersCount} pelanggan
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
-          <p className="text-xs font-medium text-slate-500">Sedang Diproses</p>
-          <p className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+        <div className="bg-white border border-[#E2E8EA] rounded-xl p-5 space-y-1.5">
+          <p className="text-xs font-medium text-[#5D7277]">Sedang Diproses</p>
+          <p className="text-2xl font-semibold font-mono tabular-nums text-[#0D1B1E]">
             {kpis.activeCount}
           </p>
-          <p className="text-xs text-slate-500">Diterima · Dicuci · Pengeringan · Setrika</p>
+          <p className="text-xs text-[#5D7277]">Diterima · Dicuci · Pengeringan · Setrika</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
-          <p className="text-xs font-medium text-slate-500">Siap Diambil</p>
+        <div className="bg-white border border-[#E2E8EA] rounded-xl p-5 space-y-1.5">
+          <p className="text-xs font-medium text-[#5D7277]">Siap Diambil</p>
           <p className="text-2xl font-semibold font-mono tabular-nums text-emerald-700">
             {kpis.readyCount}
           </p>
-          <p className="text-xs text-slate-500 tabular-nums">
+          <p className="text-xs text-[#5D7277] tabular-nums">
             {kpis.readyUnnotified.length} belum dikirim notif WA
           </p>
         </div>
@@ -349,18 +349,18 @@ export function OverviewView({
 
       {/* Main Split: Recent Orders + Multi-Branch Summary */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div className="xl:col-span-8 bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E8EA] flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Pesanan Terbaru</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-sm font-semibold text-[#0D1B1E]">Pesanan Terbaru</h2>
+              <p className="text-xs text-[#5D7277]">
                 Klik status lanjutan untuk memperbarui progres cucian secara real-time.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('pesanan')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#0369A1] hover:text-[#075985] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] hover:text-[#115E59] whitespace-nowrap shrink-0"
             >
               Semua Pesanan
               <ArrowRight className="w-3.5 h-3.5" />
@@ -373,7 +373,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={onNewOrder}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg"
               >
                 <Plus className="w-4 h-4" />
                 Buat Pesanan Pertama
@@ -383,7 +383,7 @@ export function OverviewView({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 bg-[#F8FAFC]">
+                  <tr className="border-b border-[#E2E8EA] text-xs font-medium text-[#5D7277] bg-[#F4F7F7]">
                     <th className="py-3 px-5">Nota &amp; Pelanggan</th>
                     <th className="py-3 px-4">Cabang</th>
                     <th className="py-3 px-4">Status</th>
@@ -391,14 +391,14 @@ export function OverviewView({
                     <th className="py-3 px-5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-[#EDF2F3] text-sm">
                   {scopedOrders.slice(0, 7).map((order) => {
                     const next = getNextStatus(order.status);
                     return (
                       <tr key={order.id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="py-3 px-5">
-                          <p className="font-medium text-slate-900">{order.customerName}</p>
-                          <p className="text-xs text-slate-500 font-mono tabular-nums">
+                          <p className="font-medium text-[#0D1B1E]">{order.customerName}</p>
+                          <p className="text-xs text-[#5D7277] font-mono tabular-nums">
                             {order.orderCode} · {order.totalQtyLabel}
                           </p>
                         </td>
@@ -409,7 +409,7 @@ export function OverviewView({
                             <PaymentStatusLabel status={order.paymentStatus} />
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900 font-medium">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#0D1B1E] font-medium">
                           {formatRupiah(order.totalAmount)}
                         </td>
                         <td className="py-3 px-5">
@@ -418,7 +418,7 @@ export function OverviewView({
                               <button
                                 type="button"
                                 onClick={() => handleAdvance(order)}
-                                className="px-2.5 py-1.5 text-xs font-medium text-[#0369A1] bg-sky-50 hover:bg-sky-100 rounded-md whitespace-nowrap transition-colors"
+                                className="px-2.5 py-1.5 text-xs font-medium text-[#0F766E] bg-teal-50 hover:bg-teal-100 rounded-md whitespace-nowrap transition-colors"
                               >
                                 → {ORDER_STATUS_MAP[next].shortLabel}
                               </button>
@@ -436,7 +436,7 @@ export function OverviewView({
                             <button
                               type="button"
                               onClick={() => onOpenReceipt(order)}
-                              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md"
+                              className="p-1.5 text-[#5D7277] hover:text-[#0D1B1E] hover:bg-slate-100 rounded-md"
                               title="Lihat & cetak nota"
                             >
                               <Printer className="w-4 h-4" />
@@ -463,11 +463,11 @@ export function OverviewView({
         </div>
 
         {/* Branch Performance */}
-        <div className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="xl:col-span-4 bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E8EA] flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Ringkasan Cabang</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-sm font-semibold text-[#0D1B1E]">Ringkasan Cabang</h2>
+              <p className="text-xs text-[#5D7277]">
                 {isBranchLocked
                   ? 'Performa cabang tugas Anda'
                   : 'Pilih cabang untuk memfilter tampilan'}
@@ -477,13 +477,13 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigate('cabang')}
-                className="text-xs font-medium text-[#0369A1] hover:text-[#075985] whitespace-nowrap"
+                className="text-xs font-medium text-[#0F766E] hover:text-[#115E59] whitespace-nowrap"
               >
                 Kelola
               </button>
             )}
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#EDF2F3]">
             {branchSummary.map(({ branch, monthRev, active }) => {
               const isSelected = selectedBranchId === branch.id;
               return (
@@ -493,23 +493,23 @@ export function OverviewView({
                   disabled={isBranchLocked}
                   onClick={() => setSelectedBranchId(isSelected ? 'all' : branch.id)}
                   className={`w-full text-left px-5 py-3.5 transition-colors flex items-start justify-between gap-3 ${
-                    isSelected ? 'bg-sky-50/70' : 'hover:bg-slate-50'
+                    isSelected ? 'bg-teal-50/70' : 'hover:bg-slate-50'
                   } ${isBranchLocked ? 'cursor-default' : ''}`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <p className="text-sm font-medium text-slate-900 truncate">{branch.name}</p>
+                      <p className="text-sm font-medium text-[#0D1B1E] truncate">{branch.name}</p>
                     </div>
-                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                    <p className="text-xs text-[#5D7277] mt-0.5 tabular-nums">
                       {branch.code} · {active} pesanan aktif
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-semibold font-mono tabular-nums text-slate-900">
+                    <p className="text-sm font-semibold font-mono tabular-nums text-[#0D1B1E]">
                       {formatRupiah(monthRev)}
                     </p>
-                    <p className="text-[11px] text-slate-500">bulan ini</p>
+                    <p className="text-[11px] text-[#5D7277]">bulan ini</p>
                   </div>
                 </button>
               );

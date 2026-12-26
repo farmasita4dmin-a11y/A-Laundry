@@ -17,7 +17,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#0369A1',
+  themeColor: '#0F766E',
   width: 'device-width',
   initialScale: 1,
 };
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${plusJakartaSans.variable} ${ibmPlexMono.variable}`}>
-      <body className="font-sans bg-[#F8FAFC] text-[#0F172A] antialiased" suppressHydrationWarning>
+      <body className="font-sans bg-[#F4F7F7] text-[#0D1B1E] antialiased" suppressHydrationWarning>
         {children}
       </body>
     </html>

@@ -75,7 +75,7 @@ function WhatsAppPromptDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50 backdrop-blur-[1px]"
       onClick={onClose}
     >
       <motion.div
@@ -84,14 +84,14 @@ function WhatsAppPromptDialog({
         exit={{ opacity: 0, scale: 0.98, y: 8 }}
         transition={{ duration: 0.16 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white border border-slate-200 rounded-xl overflow-hidden"
+        className="w-full max-w-lg bg-white border border-[#E2E8EA] rounded-xl overflow-hidden"
       >
-        <div className="flex items-start justify-between px-5 py-4 border-b border-slate-200">
+        <div className="flex items-start justify-between px-5 py-4 border-b border-[#E2E8EA]">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[#0D1B1E]">
               Kirim Notifikasi Cucian Selesai
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#5D7277] mt-0.5">
               {order.customerName} · <span className="tabular-nums">{order.customerPhone}</span> ·{' '}
               <span className="font-mono tabular-nums">{order.orderCode}</span>
             </p>
@@ -117,11 +117,11 @@ function WhatsAppPromptDialog({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={9}
-            className="w-full text-sm bg-[#F8FAFC] border border-slate-200 rounded-lg p-3 text-slate-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600"
+            className="w-full text-sm bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg p-3 text-[#0D1B1E] leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600"
           />
         </div>
 
-        <div className="px-5 py-4 border-t border-slate-200 bg-[#F8FAFC] flex flex-wrap items-center gap-2">
+        <div className="px-5 py-4 border-t border-[#E2E8EA] bg-[#F4F7F7] flex flex-wrap items-center gap-2">
           <a
             href={waUrl}
             target="_blank"
@@ -138,7 +138,7 @@ function WhatsAppPromptDialog({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
           >
             {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Disalin' : 'Salin'}
@@ -146,7 +146,7 @@ function WhatsAppPromptDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-lg transition-colors whitespace-nowrap"
+            className="px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:text-[#0D1B1E] rounded-lg transition-colors whitespace-nowrap"
           >
             Nanti
           </button>

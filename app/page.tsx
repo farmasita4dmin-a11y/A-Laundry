@@ -15,12 +15,12 @@ function AppGate() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-600">
-          <div className="w-10 h-10 rounded-xl bg-[#0369A1] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-[#5D7277]">
+          <div className="w-11 h-11 rounded-xl bg-[#0F766E] flex items-center justify-center shadow-sm">
             <Shirt className="w-5 h-5 text-white" />
           </div>
-          <p className="text-sm font-medium">Memuat A Laundry...</p>
+          <p className="text-sm font-medium text-[#0D1B1E]">Memuat A Laundry...</p>
         </div>
       </div>
     );

@@ -200,7 +200,7 @@ function OrderFormDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50 backdrop-blur-[1px]"
       onClick={onClose}
     >
       <motion.div
@@ -209,12 +209,12 @@ function OrderFormDialog({
         exit={{ opacity: 0, scale: 0.98, y: 10 }}
         transition={{ duration: 0.16 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-2xl bg-white border border-[#E2E8EA] rounded-xl overflow-hidden flex flex-col max-h-[92vh]"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8EA]">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Buat Pesanan Baru</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-base font-semibold text-[#0D1B1E]">Buat Pesanan Baru</h2>
+            <p className="text-xs text-[#5D7277]">
               Pesanan langsung tersinkronisasi real-time ke seluruh cabang.
             </p>
           </div>
@@ -236,7 +236,7 @@ function OrderFormDialog({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg"
+              className="px-4 py-2 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg"
             >
               Mengerti
             </button>
@@ -252,7 +252,7 @@ function OrderFormDialog({
                     value={isBranchLocked ? selectedBranchId : branchId}
                     disabled={isBranchLocked}
                     onChange={(e) => setBranchId(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 disabled:bg-slate-50 disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20 focus:border-[#0369A1]"
+                    className="w-full px-3 py-2.5 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] disabled:bg-slate-50 disabled:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
                   >
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -268,7 +268,7 @@ function OrderFormDialog({
                     <button
                       type="button"
                       onClick={() => setShowNewCustomer((v) => !v)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0369A1] hover:text-[#075985]"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] hover:text-[#115E59]"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
                       {showNewCustomer ? 'Batal' : 'Pelanggan Baru'}
@@ -278,7 +278,7 @@ function OrderFormDialog({
                     value={customerId}
                     onChange={(e) => setCustomerId(e.target.value)}
                     disabled={showNewCustomer}
-                    className="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 disabled:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#0369A1]/20 focus:border-[#0369A1]"
+                    className="w-full px-3 py-2.5 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] disabled:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
                   >
                     <option value="">— Pilih pelanggan —</option>
                     {scopedCustomers.map((c) => (
@@ -292,7 +292,7 @@ function OrderFormDialog({
 
               {/* Inline New Customer */}
               {showNewCustomer && (
-                <div className="bg-[#F8FAFC] border border-slate-200 rounded-lg p-4 space-y-3">
+                <div className="bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg p-4 space-y-3">
                   <p className="text-xs font-semibold text-slate-800">Tambah Pelanggan Cepat</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
@@ -300,14 +300,14 @@ function OrderFormDialog({
                       value={newCustName}
                       onChange={(e) => setNewCustName(e.target.value)}
                       placeholder="Nama lengkap"
-                      className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                      className="px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                     />
                     <input
                       type="tel"
                       value={newCustPhone}
                       onChange={(e) => setNewCustPhone(e.target.value)}
                       placeholder="No. WhatsApp (0812...)"
-                      className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                      className="px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                     />
                   </div>
                   <input
@@ -315,14 +315,14 @@ function OrderFormDialog({
                     value={newCustAddress}
                     onChange={(e) => setNewCustAddress(e.target.value)}
                     placeholder="Alamat pelanggan (opsional)"
-                    className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                   />
                   <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={handleQuickAddCustomer}
                       disabled={savingCustomer}
-                      className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg"
+                      className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg"
                     >
                       {savingCustomer ? 'Menyimpan...' : 'Simpan & Pilih'}
                     </button>
@@ -339,7 +339,7 @@ function OrderFormDialog({
                       key={preset.id}
                       type="button"
                       onClick={() => handleAddPreset(preset)}
-                      className="px-2.5 py-1.5 text-xs text-slate-700 bg-[#F8FAFC] hover:bg-sky-50 hover:text-[#0369A1] border border-slate-200 rounded-md transition-colors whitespace-nowrap"
+                      className="px-2.5 py-1.5 text-xs text-slate-700 bg-[#F4F7F7] hover:bg-teal-50 hover:text-[#0F766E] border border-[#E2E8EA] rounded-md transition-colors whitespace-nowrap"
                     >
                       + {preset.name} ({formatRupiah(preset.price)}/{preset.unit})
                     </button>
@@ -362,14 +362,14 @@ function OrderFormDialog({
                           : prev
                       )
                     }
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0369A1] hover:text-[#075985]"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] hover:text-[#115E59]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Tambah Baris
                   </button>
                 </div>
 
-                <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 overflow-hidden">
+                <div className="border border-[#E2E8EA] rounded-lg divide-y divide-[#EDF2F3] overflow-hidden">
                   {items.map((item, idx) => (
                     <div key={idx} className="p-3 grid grid-cols-12 gap-2 items-center bg-white">
                       <div className="col-span-12 sm:col-span-5">
@@ -378,7 +378,7 @@ function OrderFormDialog({
                           value={item.name}
                           onChange={(e) => updateItem(idx, { name: e.target.value })}
                           placeholder="Jenis pakaian / layanan"
-                          className="w-full px-2.5 py-1.5 text-sm border border-slate-200 rounded-md focus:outline-none focus:border-[#0369A1]"
+                          className="w-full px-2.5 py-1.5 text-sm border border-[#E2E8EA] rounded-md focus:outline-none focus:border-[#0F766E]"
                         />
                       </div>
                       <div className="col-span-4 sm:col-span-2">
@@ -388,14 +388,14 @@ function OrderFormDialog({
                           min="0.1"
                           value={item.qty}
                           onChange={(e) => updateItem(idx, { qty: Number(e.target.value) })}
-                          className="w-full px-2.5 py-1.5 text-sm text-right font-mono tabular-nums border border-slate-200 rounded-md focus:outline-none focus:border-[#0369A1]"
+                          className="w-full px-2.5 py-1.5 text-sm text-right font-mono tabular-nums border border-[#E2E8EA] rounded-md focus:outline-none focus:border-[#0F766E]"
                         />
                       </div>
                       <div className="col-span-4 sm:col-span-2">
                         <select
                           value={item.unit}
                           onChange={(e) => updateItem(idx, { unit: e.target.value as ServiceUnit })}
-                          className="w-full px-2 py-1.5 text-sm border border-slate-200 rounded-md bg-white focus:outline-none focus:border-[#0369A1]"
+                          className="w-full px-2 py-1.5 text-sm border border-[#E2E8EA] rounded-md bg-white focus:outline-none focus:border-[#0F766E]"
                         >
                           <option value="kg">kg</option>
                           <option value="pcs">pcs</option>
@@ -410,7 +410,7 @@ function OrderFormDialog({
                           min="0"
                           value={item.price}
                           onChange={(e) => updateItem(idx, { price: Number(e.target.value) })}
-                          className="w-full px-2.5 py-1.5 text-sm text-right font-mono tabular-nums border border-slate-200 rounded-md focus:outline-none focus:border-[#0369A1]"
+                          className="w-full px-2.5 py-1.5 text-sm text-right font-mono tabular-nums border border-[#E2E8EA] rounded-md focus:outline-none focus:border-[#0F766E]"
                         />
                       </div>
                       <div className="col-span-1 flex justify-end">
@@ -430,7 +430,7 @@ function OrderFormDialog({
               </div>
 
               {/* Payment & Schedule */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#EDF2F3]">
                 <div className="space-y-2">
                   <label className="block text-xs font-medium text-slate-700">
                     Status Pembayaran
@@ -449,8 +449,8 @@ function OrderFormDialog({
                         onClick={() => setPaymentMode(opt.id)}
                         className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                           paymentMode === opt.id
-                            ? 'bg-white text-slate-900 shadow-sm'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white text-[#0D1B1E] shadow-sm'
+                            : 'text-slate-600 hover:text-[#0D1B1E]'
                         }`}
                       >
                         {opt.label}
@@ -466,7 +466,7 @@ function OrderFormDialog({
                       value={dpAmount}
                       onChange={(e) => setDpAmount(Number(e.target.value))}
                       placeholder="Nominal DP (Rp)"
-                      className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                      className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                     />
                   )}
                 </div>
@@ -478,7 +478,7 @@ function OrderFormDialog({
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                    className="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                    className="w-full px-3 py-2.5 text-sm bg-white border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                   >
                     {(Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[]).map((m) => (
                       <option key={m} value={m}>
@@ -499,7 +499,7 @@ function OrderFormDialog({
                     value={estimatedFinish}
                     onChange={(e) => setEstimatedFinish(e.target.value)}
                     placeholder="Contoh: Besok 17:00"
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                    className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -511,17 +511,17 @@ function OrderFormDialog({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Pisahkan baju putih, pewangi lembut..."
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
+                    className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Sticky Footer Summary */}
-            <div className="px-6 py-4 border-t border-slate-200 bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-4">
+            <div className="px-6 py-4 border-t border-[#E2E8EA] bg-[#F4F7F7] flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-xs text-slate-500">Total Tagihan</p>
-                <p className="text-xl font-bold font-mono tabular-nums text-slate-900">
+                <p className="text-xs text-[#5D7277]">Total Tagihan</p>
+                <p className="text-xl font-bold font-mono tabular-nums text-[#0D1B1E]">
                   {formatRupiah(totalAmount)}
                 </p>
               </div>
@@ -529,14 +529,14 @@ function OrderFormDialog({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+                  className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg whitespace-nowrap"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg whitespace-nowrap"
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg whitespace-nowrap"
                 >
                   {submitting ? 'Menyimpan...' : 'Simpan & Cetak Nota'}
                 </button>

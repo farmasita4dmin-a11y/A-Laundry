@@ -157,9 +157,9 @@ export const ORDER_STATUS_LIST: {
     label: 'Dicuci',
     shortLabel: 'Dicuci',
     description: 'Sedang dalam proses pencucian',
-    textColor: 'text-sky-700',
-    bgColor: 'bg-sky-50',
-    borderColor: 'border-sky-200',
+    textColor: 'text-teal-700',
+    bgColor: 'bg-teal-50',
+    borderColor: 'border-teal-200',
   },
   {
     key: 'dikeringkan',
