@@ -1,0 +1,72 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Clock, LogOut, RefreshCw, Shirt } from 'lucide-react';
+import { useAuth } from './AuthContext';
+import { useToast } from './ToastProvider';
+
+export function PendingApprovalScreen() {
+  const { user, profile, refreshProfile, logOut } = useAuth();
+  const { showToast } = useToast();
+  const [checking, setChecking] = useState(false);
+
+  const handleCheck = async () => {
+    setChecking(true);
+    try {
+      await refreshProfile();
+      showToast('Status akun sudah diperiksa.', 'info');
+    } catch {
+      showToast('Gagal memeriksa status akun.', 'error');
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
+      <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-8 space-y-6">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#0369A1] flex items-center justify-center">
+            <Shirt className="w-5 h-5 text-white" />
+          </div>
+          <span className="text-lg font-semibold tracking-tight text-slate-900">A Laundry</span>
+        </div>
+
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+            <Clock className="w-4 h-4" />
+            <span>Menunggu Aktivasi Akun</span>
+          </div>
+          <h1 className="text-xl font-semibold text-slate-900">
+            Permintaan akses karyawan sudah tercatat
+          </h1>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Akun Anda (<span className="font-medium text-slate-900">{profile?.email || user?.email}</span>)
+            telah terdaftar. Mohon minta pemilik A Laundry mengaktifkan akun Anda melalui menu{' '}
+            <span className="font-medium text-slate-900">Cabang &amp; Tim</span>.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button
+            type="button"
+            onClick={handleCheck}
+            disabled={checking}
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+          >
+            <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
+            {checking ? 'Memeriksa...' : 'Cek Status'}
+          </button>
+          <button
+            type="button"
+            onClick={logOut}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+          >
+            <LogOut className="w-4 h-4" />
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

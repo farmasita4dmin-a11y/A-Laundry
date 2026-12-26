@@ -1,0 +1,417 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Image from 'next/image';
+import {
+  Plus,
+  ArrowRight,
+  MessageCircle,
+  Printer,
+  Building2,
+  CheckCircle2,
+  Shirt,
+} from 'lucide-react';
+import {
+  formatRupiah,
+  getCurrentMonthStr,
+  getNextStatus,
+  getTodayDateStr,
+  ORDER_STATUS_MAP,
+  type LaundryOrder,
+} from '@/lib/types';
+import { useDashboardData } from './DashboardDataContext';
+import { PaymentStatusLabel, StatusLabel } from './StatusBadge';
+import { useToast } from './ToastProvider';
+
+interface OverviewViewProps {
+  onNewOrder: () => void;
+  onNavigate: (tab: 'pesanan' | 'pelacakan' | 'pelanggan' | 'laporan' | 'cabang') => void;
+  onOpenReceipt: (order: LaundryOrder) => void;
+  onTriggerWaPrompt: (order: LaundryOrder) => void;
+}
+
+export function OverviewView({
+  onNewOrder,
+  onNavigate,
+  onOpenReceipt,
+  onTriggerWaPrompt,
+}: OverviewViewProps) {
+  const {
+    branches,
+    orders,
+    customers,
+    selectedBranchId,
+    setSelectedBranchId,
+    updateOrderStatus,
+    seedInitialData,
+    loadingData,
+  } = useDashboardData();
+  const { showToast } = useToast();
+  const [seeding, setSeeding] = useState(false);
+  const [coverErr, setCoverErr] = useState(false);
+
+  const todayStr = getTodayDateStr();
+  const monthStr = getCurrentMonthStr();
+
+  const scopedOrders = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? orders
+        : orders.filter((o) => o.branchId === selectedBranchId),
+    [orders, selectedBranchId]
+  );
+
+  const kpis = useMemo(() => {
+    const todayOrders = scopedOrders.filter((o) => o.orderDate === todayStr);
+    const monthOrders = scopedOrders.filter((o) => o.orderMonth === monthStr);
+    const todayRevenue = todayOrders.reduce((s, o) => s + o.paidAmount, 0);
+    const monthRevenue = monthOrders.reduce((s, o) => s + o.paidAmount, 0);
+    const activeCount = scopedOrders.filter(
+      (o) => o.status !== 'selesai' && o.status !== 'diambil'
+    ).length;
+    const readyUnnotified = scopedOrders.filter((o) => o.status === 'selesai' && !o.waNotified);
+    const readyCount = scopedOrders.filter((o) => o.status === 'selesai').length;
+    return {
+      todayOrdersCount: todayOrders.length,
+      todayRevenue,
+      monthRevenue,
+      activeCount,
+      readyCount,
+      readyUnnotified,
+    };
+  }, [scopedOrders, todayStr, monthStr]);
+
+  const branchSummary = useMemo(() => {
+    return branches.map((b) => {
+      const bOrders = orders.filter((o) => o.branchId === b.id);
+      const monthRev = bOrders
+        .filter((o) => o.orderMonth === monthStr)
+        .reduce((s, o) => s + o.paidAmount, 0);
+      const active = bOrders.filter((o) => o.status !== 'diambil').length;
+      return { branch: b, monthRev, active, total: bOrders.length };
+    });
+  }, [branches, orders, monthStr]);
+
+  const handleAdvance = async (order: LaundryOrder) => {
+    const next = getNextStatus(order.status);
+    if (!next) return;
+    try {
+      const updated = await updateOrderStatus(order, next);
+      showToast(`Status ${order.orderCode} diperbarui ke ${ORDER_STATUS_MAP[next].label}.`);
+      if (next === 'selesai') {
+        onTriggerWaPrompt(updated);
+      }
+    } catch {
+      showToast('Gagal memperbarui status pesanan.', 'error');
+    }
+  };
+
+  const handleSeed = async () => {
+    setSeeding(true);
+    try {
+      await seedInitialData();
+      showToast('Data awal A Laundry (2 cabang & contoh pesanan) berhasil dibuat.');
+    } catch {
+      showToast('Gagal membuat data contoh.', 'error');
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  if (loadingData) {
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-24 bg-white border border-slate-200 rounded-xl animate-pulse" />
+          ))}
+        </div>
+        <div className="h-72 bg-white border border-slate-200 rounded-xl animate-pulse" />
+      </div>
+    );
+  }
+
+  if (branches.length === 0) {
+    return (
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="relative h-52 sm:h-64 bg-slate-900">
+          {!coverErr ? (
+            <Image
+              src="/images/branch-cover.jpg"
+              alt="Cabang modern A Laundry"
+              fill
+              sizes="100vw"
+              referrerPolicy="no-referrer"
+              onError={() => setCoverErr(true)}
+              className="object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0369A1] to-slate-900 flex items-center justify-center">
+              <Shirt className="w-16 h-16 text-white/30" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/30 to-transparent" />
+          <div className="absolute bottom-6 left-6 right-6 text-white">
+            <h2 className="text-2xl font-semibold tracking-tight">Selamat Datang di A Laundry</h2>
+            <p className="text-sm text-slate-200 mt-1 max-w-xl">
+              Mulai kelola pesanan, pelacakan cucian real-time, nota WhatsApp, dan banyak cabang
+              dari satu dashboard yang rapi.
+            </p>
+          </div>
+        </div>
+        <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="text-base font-semibold text-slate-900">
+              Siapkan Cabang Pertama Anda
+            </h3>
+            <p className="text-sm text-slate-600">
+              Tambahkan cabang secara manual, atau isi contoh awal (2 cabang, layanan, dan 2
+              pesanan) agar langsung bisa mencoba seluruh fitur.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleSeed}
+              disabled={seeding}
+              className="px-4 py-2.5 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] disabled:opacity-60 rounded-lg whitespace-nowrap"
+            >
+              {seeding ? 'Menyiapkan...' : 'Isi Data Awal (Demo)'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('cabang')}
+              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg whitespace-nowrap"
+            >
+              Tambah Cabang Manual
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
+          <p className="text-xs font-medium text-slate-500">Pendapatan Hari Ini</p>
+          <p className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+            {formatRupiah(kpis.todayRevenue)}
+          </p>
+          <p className="text-xs text-slate-500 tabular-nums">
+            {kpis.todayOrdersCount} pesanan masuk hari ini
+          </p>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
+          <p className="text-xs font-medium text-slate-500">Pendapatan Bulan Ini</p>
+          <p className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+            {formatRupiah(kpis.monthRevenue)}
+          </p>
+          <p className="text-xs text-slate-500 tabular-nums">
+            {branches.length} cabang · {customers.length} pelanggan
+          </p>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
+          <p className="text-xs font-medium text-slate-500">Sedang Diproses</p>
+          <p className="text-2xl font-semibold font-mono tabular-nums text-slate-900">
+            {kpis.activeCount}
+          </p>
+          <p className="text-xs text-slate-500">Diterima · Dicuci · Pengeringan · Setrika</p>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
+          <p className="text-xs font-medium text-slate-500">Siap Diambil</p>
+          <p className="text-2xl font-semibold font-mono tabular-nums text-emerald-700">
+            {kpis.readyCount}
+          </p>
+          <p className="text-xs text-slate-500 tabular-nums">
+            {kpis.readyUnnotified.length} belum dikirim notif WA
+          </p>
+        </div>
+      </div>
+
+      {/* WA Notification Queue Banner (only if real unfinished WA notices exist) */}
+      {kpis.readyUnnotified.length > 0 && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-emerald-950">
+                {kpis.readyUnnotified.length} pesanan selesai menunggu notifikasi WhatsApp
+              </p>
+              <p className="text-xs text-emerald-800 mt-0.5">
+                Kirim pesan otomatis agar pelanggan segera mengetahui cucian siap diambil.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onTriggerWaPrompt(kpis.readyUnnotified[0])}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            Kirim Notif Pertama
+          </button>
+        </div>
+      )}
+
+      {/* Main Split: Recent Orders + Multi-Branch Summary */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Pesanan Terbaru</h2>
+              <p className="text-xs text-slate-500">
+                Klik status lanjutan untuk memperbarui progres cucian secara real-time.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('pesanan')}
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#0369A1] hover:text-[#075985] whitespace-nowrap shrink-0"
+            >
+              Semua Pesanan
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {scopedOrders.length === 0 ? (
+            <div className="p-10 text-center space-y-3">
+              <p className="text-sm text-slate-600">Belum ada pesanan pada cabang ini.</p>
+              <button
+                type="button"
+                onClick={onNewOrder}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg"
+              >
+                <Plus className="w-4 h-4" />
+                Buat Pesanan Pertama
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 bg-[#F8FAFC]">
+                    <th className="py-3 px-5">Nota &amp; Pelanggan</th>
+                    <th className="py-3 px-4">Cabang</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                    <th className="py-3 px-5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {scopedOrders.slice(0, 7).map((order) => {
+                    const next = getNextStatus(order.status);
+                    return (
+                      <tr key={order.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="py-3 px-5">
+                          <p className="font-medium text-slate-900">{order.customerName}</p>
+                          <p className="text-xs text-slate-500 font-mono tabular-nums">
+                            {order.orderCode} · {order.totalQtyLabel}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4 text-xs text-slate-600">{order.branchName}</td>
+                        <td className="py-3 px-4">
+                          <StatusLabel status={order.status} />
+                          <div className="mt-0.5">
+                            <PaymentStatusLabel status={order.paymentStatus} />
+                          </div>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900 font-medium">
+                          {formatRupiah(order.totalAmount)}
+                        </td>
+                        <td className="py-3 px-5">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {next && (
+                              <button
+                                type="button"
+                                onClick={() => handleAdvance(order)}
+                                className="px-2.5 py-1.5 text-xs font-medium text-[#0369A1] bg-sky-50 hover:bg-sky-100 rounded-md whitespace-nowrap transition-colors"
+                              >
+                                → {ORDER_STATUS_MAP[next].shortLabel}
+                              </button>
+                            )}
+                            {order.status === 'selesai' && (
+                              <button
+                                type="button"
+                                onClick={() => onTriggerWaPrompt(order)}
+                                className="p-1.5 text-emerald-700 hover:bg-emerald-50 rounded-md"
+                                title="Kirim notifikasi WhatsApp selesai"
+                              >
+                                <MessageCircle className="w-4 h-4" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => onOpenReceipt(order)}
+                              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md"
+                              title="Lihat & cetak nota"
+                            >
+                              <Printer className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Branch Performance */}
+        <div className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Ringkasan Cabang</h2>
+              <p className="text-xs text-slate-500">Pilih cabang untuk memfilter tampilan</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('cabang')}
+              className="text-xs font-medium text-[#0369A1] hover:text-[#075985] whitespace-nowrap"
+            >
+              Kelola
+            </button>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {branchSummary.map(({ branch, monthRev, active }) => {
+              const isSelected = selectedBranchId === branch.id;
+              return (
+                <button
+                  key={branch.id}
+                  type="button"
+                  onClick={() => setSelectedBranchId(isSelected ? 'all' : branch.id)}
+                  className={`w-full text-left px-5 py-3.5 transition-colors flex items-start justify-between gap-3 ${
+                    isSelected ? 'bg-sky-50/70' : 'hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <p className="text-sm font-medium text-slate-900 truncate">{branch.name}</p>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                      {branch.code} · {active} pesanan aktif
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-semibold font-mono tabular-nums text-slate-900">
+                      {formatRupiah(monthRev)}
+                    </p>
+                    <p className="text-[11px] text-slate-500">bulan ini</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

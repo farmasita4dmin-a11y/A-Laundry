@@ -1,0 +1,6 @@
+{
+  "name": "A Laundry",
+  "description": "Aplikasi manajemen pesanan laundry multi-cabang dengan pelacakan status pakaian real-time, laporan keuangan, nota siap cetak, dan notifikasi WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
