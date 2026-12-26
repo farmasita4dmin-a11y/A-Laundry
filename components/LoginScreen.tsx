@@ -104,13 +104,6 @@ export function LoginScreen() {
             <span className="text-xl font-semibold tracking-tight text-[#0D1B1E]">A Laundry</span>
           </div>
 
-          {/* Login Block */}
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#0D1B1E] [text-wrap:balance]">
-              Masuk ke A Laundry
-            </h2>
-          </div>
-
           <div className="bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4">
             <button
               type="button"
