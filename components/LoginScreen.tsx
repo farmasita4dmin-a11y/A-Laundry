@@ -9,6 +9,7 @@ import { db } from '@/lib/firebase';
 import { ORDER_STATUS_LIST, ORDER_STATUS_MAP, type OrderTracking } from '@/lib/types';
 import { useAuth } from './AuthContext';
 import { StatusLabel } from './StatusBadge';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export function LoginScreen() {
   const { signInWithGoogle, authLoading, authError } = useAuth();
@@ -96,7 +97,10 @@ export function LoginScreen() {
       </div>
 
       {/* Right Login & Tracking Column */}
-      <div className="lg:col-span-7 xl:col-span-6 flex flex-col justify-center px-6 py-12 sm:px-12 xl:px-20 bg-[#F8FAFC]">
+      <div className="relative lg:col-span-7 xl:col-span-6 flex flex-col justify-center px-6 pt-20 pb-12 sm:px-12 xl:px-20 bg-[#F8FAFC]">
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
+          <PWAInstallButton />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

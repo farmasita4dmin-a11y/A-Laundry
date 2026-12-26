@@ -29,6 +29,7 @@ import { UsersView } from './UsersView';
 import { OrderFormModal } from './OrderFormModal';
 import { ReceiptModal } from './ReceiptModal';
 import { WhatsAppPromptModal } from './WhatsAppPromptModal';
+import { PWAInstallButton } from './PWAInstallButton';
 import { useToast } from './ToastProvider';
 
 type NavTab =
@@ -263,15 +264,18 @@ export function WorkspaceShell() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setOrderModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Pesanan Baru</span>
-            <span className="sm:hidden">Baru</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton />
+            <button
+              type="button"
+              onClick={() => setOrderModalOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-sm font-semibold text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Pesanan Baru</span>
+              <span className="sm:hidden">Baru</span>
+            </button>
+          </div>
         </header>
 
         {/* Active View */}
