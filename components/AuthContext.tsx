@@ -19,6 +19,7 @@ import {
   auth,
   db,
   ensureAuthPersistence,
+  FIREBASE_PROJECT_ID,
   googleProvider,
   OWNER_EMAIL,
 } from '@/lib/firebase';
@@ -41,7 +42,7 @@ function formatAuthError(err: unknown): string {
     return 'Popup login diblokir oleh browser. Izinkan popup atau buka aplikasi di tab baru lalu masuk lagi.';
   }
   if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
-    return `Domain "${hostname}" belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains).`;
+    return `Domain "${hostname}" belum diizinkan di Firebase Console proyek "${FIREBASE_PROJECT_ID}" (Authentication → Settings → Authorized domains).`;
   }
   if (code === 'auth/operation-not-allowed' || msg.includes('operation-not-allowed')) {
     return 'Login Google belum diaktifkan di Firebase Console (Authentication → Sign-in method → Google).';

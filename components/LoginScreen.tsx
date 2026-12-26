@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { doc, getDoc } from 'firebase/firestore';
 import { ArrowRight, Search, Shirt, CheckCircle2, Clock, LogIn } from 'lucide-react';
 import { motion } from 'motion/react';
-import { db } from '@/lib/firebase';
+import { db, FIREBASE_PROJECT_ID } from '@/lib/firebase';
 import { ORDER_STATUS_LIST, ORDER_STATUS_MAP, type OrderTracking } from '@/lib/types';
 import { useAuth } from './AuthContext';
 import { StatusLabel } from './StatusBadge';
@@ -140,16 +140,28 @@ export function LoginScreen() {
             {authError && (
               <div className="text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5 space-y-2 leading-relaxed">
                 <p>{authError}</p>
-                {typeof window !== 'undefined' && (
-                  <a
-                    href={window.location.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-red-900 underline hover:text-red-700"
-                  >
-                    Buka di Tab Baru
-                  </a>
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  {authError.includes('Authorized domains') && (
+                    <a
+                      href={`https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-red-900 underline hover:text-red-700"
+                    >
+                      Buka Firebase Console
+                    </a>
+                  )}
+                  {typeof window !== 'undefined' && (
+                    <a
+                      href={window.location.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-red-900 underline hover:text-red-700"
+                    >
+                      Buka di Tab Baru
+                    </a>
+                  )}
+                </div>
               </div>
             )}
 

@@ -21,6 +21,7 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const OWNER_EMAIL = 'farmasita4dmin@gmail.com';
+export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 
 let persistenceReadyPromise: Promise<void> | null = null;
 
