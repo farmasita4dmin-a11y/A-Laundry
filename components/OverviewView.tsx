@@ -48,6 +48,7 @@ export function OverviewView({
     teamMembers,
     selectedBranchId,
     isBranchLocked,
+    assignedBranch,
     setSelectedBranchId,
     updateOrderStatus,
     seedInitialData,
@@ -224,6 +225,34 @@ export function OverviewView({
 
   return (
     <div className="space-y-6">
+      {/* Assigned Branch Banner for Employees */}
+      {!isOwner && assignedBranch && (
+        <div className="bg-white border border-sky-200 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-lg bg-sky-50 text-[#0369A1] flex items-center justify-center shrink-0">
+              <Building2 className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#0369A1] uppercase tracking-wide">
+                Cabang Tugas Anda
+              </p>
+              <h2 className="text-base font-semibold text-slate-900 truncate">
+                {assignedBranch.name}{' '}
+                <span className="font-mono text-xs font-medium text-slate-500">
+                  ({assignedBranch.code})
+                </span>
+              </h2>
+              <p className="text-xs text-slate-500 truncate mt-0.5">
+                {assignedBranch.address} · Buka {assignedBranch.openHours}
+              </p>
+            </div>
+          </div>
+          <span className="text-xs text-slate-500 whitespace-nowrap shrink-0">
+            Akses khusus cabang ini
+          </span>
+        </div>
+      )}
+
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">

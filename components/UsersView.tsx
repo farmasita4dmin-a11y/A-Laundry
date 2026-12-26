@@ -67,9 +67,13 @@ export function UsersView() {
   }
 
   const handleApprove = async (memberId: string, name: string) => {
+    const assignedBranch = pendingBranchDraft[memberId] ?? '';
+    if (branches.length > 0 && !assignedBranch) {
+      showToast('Pilih cabang tugas karyawan terlebih dahulu sebelum mengaktifkan.', 'error');
+      return;
+    }
     setBusyId(memberId);
     try {
-      const assignedBranch = pendingBranchDraft[memberId] ?? '';
       await updateTeamMember(memberId, {
         status: 'active',
         branchId: assignedBranch,
@@ -131,6 +135,10 @@ export function UsersView() {
     });
     if (!parsed.success) {
       showToast(parsed.error.issues[0]?.message || 'Periksa email dan nama karyawan.', 'error');
+      return;
+    }
+    if (branches.length > 0 && !parsed.data.branchId) {
+      showToast('Pilih cabang tugas untuk karyawan ini.', 'error');
       return;
     }
     setInviting(true);
@@ -232,7 +240,7 @@ export function UsersView() {
                     className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-[#0369A1]"
                     aria-label={`Pilih cabang untuk ${m.displayName}`}
                   >
-                    <option value="">Semua Cabang</option>
+                    <option value="">— Pilih cabang tugas —</option>
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name}
@@ -303,7 +311,7 @@ export function UsersView() {
             onChange={(e) => setInvBranch(e.target.value)}
             className="px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#0369A1]"
           >
-            <option value="">Semua Cabang</option>
+            <option value="">— Pilih cabang tugas —</option>
             {branches.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -364,10 +372,14 @@ export function UsersView() {
                         value={m.branchId || ''}
                         disabled={busyId === m.id}
                         onChange={(e) => handleBranchAssign(m.id, e.target.value, m.displayName)}
-                        className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-[#0369A1]"
+                        className={`px-3 py-1.5 text-xs bg-white border rounded-lg focus:outline-none focus:border-[#0369A1] ${
+                          !m.branchId
+                            ? 'border-amber-300 text-amber-800 bg-amber-50'
+                            : 'border-slate-200 text-slate-800'
+                        }`}
                         aria-label={`Cabang untuk ${m.displayName}`}
                       >
-                        <option value="">Semua Cabang</option>
+                        <option value="">— Belum ditetapkan —</option>
                         {branches.map((b) => (
                           <option key={b.id} value={b.id}>
                             {b.name}
@@ -426,7 +438,7 @@ export function UsersView() {
                   <div className="min-w-0">
                     <p className="font-medium text-slate-900 truncate">{inv.displayName}</p>
                     <p className="text-xs text-slate-500 truncate">
-                      {inv.email} · {branchName || 'Semua Cabang'}
+                      {inv.email} · {branchName || 'Belum ditetapkan'}
                     </p>
                   </div>
                   <button

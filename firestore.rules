@@ -72,6 +72,18 @@ service cloud.firestore {
       );
     }
 
+    function myBranchId() {
+      return get(/databases/$(database)/documents/teamMembers/$(request.auth.uid)).data.branchId;
+    }
+
+    function canAccessBranch(branchId) {
+      return isOwner() || (
+        isActiveMember() &&
+        myBranchId().size() > 0 &&
+        branchId == myBranchId()
+      );
+    }
+
     function isValidOrderStatus(s) {
       return s in ['diterima', 'dicuci', 'dikeringkan', 'disetrika', 'selesai', 'diambil'];
     }
@@ -267,7 +279,7 @@ service cloud.firestore {
 
     // 4. Collection Rules
 
-    // Branches (all active team members manage branches; only owner deletes)
+    // Branches (all active team members can read branch info; only owner creates/updates/deletes)
     match /branches/{branchId} {
       allow get: if isValidId(branchId) && isActiveMember();
       allow list: if isActiveMember();
@@ -276,7 +288,7 @@ service cloud.firestore {
         incoming().createdByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isActiveMember();
+        isOwner();
       allow update: if isValidBranch(incoming()) &&
         isValidId(branchId) &&
         incoming().createdByUid == existing().createdByUid &&
@@ -285,30 +297,35 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly([
           'name', 'code', 'address', 'phone', 'managerName', 'openHours', 'isActive', 'updatedAt'
         ]) &&
-        isActiveMember();
+        isOwner();
       allow delete: if isValidId(branchId) && isOwner();
     }
 
-    // Customers (strictly restricted to active team members — PII protection)
+    // Customers (strictly branch-scoped for staff; owner sees all)
     match /customers/{customerId} {
-      allow get: if isValidId(customerId) && isActiveMember();
-      allow list: if isActiveMember();
+      allow get: if isValidId(customerId) && canAccessBranch(existing().branchId);
+      allow list: if isOwner() || (
+        isActiveMember() &&
+        myBranchId().size() > 0 &&
+        resource.data.branchId == myBranchId()
+      );
       allow create: if isValidId(customerId) &&
         isValidCustomer(incoming()) &&
         incoming().createdByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isActiveMember() &&
+        canAccessBranch(incoming().branchId) &&
         exists(/databases/$(database)/documents/branches/$(incoming().branchId));
       allow update: if isValidCustomer(incoming()) &&
         isValidId(customerId) &&
         incoming().createdByUid == existing().createdByUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        isActiveMember() && (
+        canAccessBranch(existing().branchId) &&
+        canAccessBranch(incoming().branchId) && (
           isOwner() ||
           incoming().diff(existing()).affectedKeys().hasOnly([
-            'name', 'phone', 'address', 'branchId', 'notes', 'updatedAt'
+            'name', 'phone', 'address', 'notes', 'updatedAt'
           ]) ||
           incoming().diff(existing()).affectedKeys().hasOnly([
             'totalOrders', 'totalSpent', 'updatedAt'
@@ -317,24 +334,29 @@ service cloud.firestore {
       allow delete: if isValidId(customerId) && isOwner();
     }
 
-    // Orders (strictly restricted to active team members; terminal lock after 'diambil')
+    // Orders (strictly branch-scoped for staff; terminal lock after 'diambil')
     match /orders/{orderId} {
-      allow get: if isValidId(orderId) && isActiveMember();
-      allow list: if isActiveMember();
+      allow get: if isValidId(orderId) && canAccessBranch(existing().branchId);
+      allow list: if isOwner() || (
+        isActiveMember() &&
+        myBranchId().size() > 0 &&
+        resource.data.branchId == myBranchId()
+      );
       allow create: if isValidId(orderId) &&
         isValidOrder(incoming()) &&
         incoming().createdByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isActiveMember() &&
+        canAccessBranch(incoming().branchId) &&
         exists(/databases/$(database)/documents/branches/$(incoming().branchId));
       allow update: if isValidOrder(incoming()) &&
         isValidId(orderId) &&
         incoming().orderCode == existing().orderCode &&
+        incoming().branchId == existing().branchId &&
         incoming().createdByUid == existing().createdByUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        isActiveMember() && (
+        canAccessBranch(existing().branchId) && (
           isOwner() ||
           (existing().status != 'diambil' && (
             // Action: Advance or change status
@@ -361,13 +383,14 @@ service cloud.firestore {
         incoming().orderCode == orderCode &&
         incoming().createdByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        isActiveMember();
+        canAccessBranch(incoming().branchId);
       allow update: if isValidOrderTracking(incoming()) &&
         isValidOrderCode(orderCode) &&
         incoming().orderCode == existing().orderCode &&
+        incoming().branchId == existing().branchId &&
         incoming().createdByUid == existing().createdByUid &&
         incoming().updatedAt == request.time &&
-        isActiveMember() && (
+        canAccessBranch(existing().branchId) && (
           isOwner() ||
           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'estimatedFinish', 'totalQtyLabel', 'branchName', 'updatedAt'])
         );
@@ -447,7 +470,7 @@ service cloud.firestore {
       allow delete: if isValidId(inviteId) && isOwner();
     }
 
-    // Service Prices catalog
+    // Service Prices catalog (read by active staff, managed by owner)
     match /servicePrices/{serviceId} {
       allow get: if isValidId(serviceId) && isActiveMember();
       allow list: if isActiveMember();
@@ -456,18 +479,18 @@ service cloud.firestore {
         incoming().createdByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isActiveMember();
+        isOwner();
       allow update: if isValidServicePrice(incoming()) &&
         isValidId(serviceId) &&
         incoming().createdByUid == existing().createdByUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'unit', 'price', 'durationHours', 'isActive', 'updatedAt']) &&
-        isActiveMember();
+        isOwner();
       allow delete: if isValidId(serviceId) && isOwner();
     }
 
-    // App Settings (e.g., WhatsApp templates)
+    // App Settings (e.g., WhatsApp templates; read by active staff, managed by owner)
     match /settings/{settingId} {
       allow get: if isValidId(settingId) && isActiveMember();
       allow list: if false;
@@ -475,7 +498,7 @@ service cloud.firestore {
         isValidSetting(incoming()) &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        isActiveMember();
+        isOwner();
       allow delete: if false;
     }
   }

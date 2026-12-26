@@ -7,6 +7,7 @@ import {
   limit,
   onSnapshot,
   query,
+  where,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -79,6 +80,8 @@ interface DashboardDataValue {
   loadingData: boolean;
   selectedBranchId: string;
   isBranchLocked: boolean;
+  assignedBranch: Branch | null;
+  needsBranchAssignment: boolean;
   setSelectedBranchId: (id: string) => void;
   createBranch: (input: BranchFormInput) => Promise<string>;
   updateBranch: (id: string, input: BranchFormInput) => Promise<void>;
@@ -133,18 +136,19 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
   const uid = user?.uid || '';
   const loadingData = Boolean(authReady && isAuthorized && uid && loadedUid !== uid);
 
-  const assignedBranchId = !isOwner && profile?.branchId ? profile.branchId : '';
-  const isBranchLocked = Boolean(
-    assignedBranchId && branches.some((b) => b.id === assignedBranchId)
-  );
+  const assignedBranchId = !isOwner ? profile?.branchId || '' : '';
+  const assignedBranch =
+    assignedBranchId ? branches.find((b) => b.id === assignedBranchId) || null : null;
+  const isBranchLocked = Boolean(!isOwner && assignedBranchId);
+  const needsBranchAssignment = Boolean(!isOwner && !assignedBranchId);
   const selectedBranchId = isBranchLocked ? assignedBranchId : selectedBranchState;
 
   const setSelectedBranchId = useCallback(
     (id: string) => {
-      if (isBranchLocked) return;
+      if (isBranchLocked || needsBranchAssignment) return;
       setSelectedBranchState(id);
     },
-    [isBranchLocked]
+    [isBranchLocked, needsBranchAssignment]
   );
 
   useEffect(() => {
@@ -152,10 +156,18 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
       return;
     }
 
+    const toMillis = (ts: unknown): number => {
+      if (ts && typeof ts === 'object' && 'toMillis' in ts && typeof (ts as { toMillis: () => number }).toMillis === 'function') {
+        return (ts as { toMillis: () => number }).toMillis();
+      }
+      return 0;
+    };
+
+    const requiredReadyCount = !isOwner && !assignedBranchId ? 1 : 3;
     let readyFlags = 0;
     const markReady = () => {
       readyFlags += 1;
-      if (readyFlags >= 3) setLoadedUid(uid);
+      if (readyFlags >= requiredReadyCount) setLoadedUid(uid);
     };
 
     const unsubBranches = onSnapshot(
@@ -167,23 +179,61 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
       (err) => handleFirestoreError(err, OperationType.LIST, 'branches')
     );
 
-    const unsubCustomers = onSnapshot(
-      query(collection(db, 'customers'), orderBy('createdAt', 'desc'), limit(200)),
-      (snap) => {
-        setCustomers(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Customer, 'id'>) })));
-        markReady();
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'customers')
-    );
+    let unsubCustomers = () => {};
+    let unsubOrders = () => {};
 
-    const unsubOrders = onSnapshot(
-      query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(250)),
-      (snap) => {
-        setOrders(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LaundryOrder, 'id'>) })));
-        markReady();
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'orders')
-    );
+    if (isOwner) {
+      unsubCustomers = onSnapshot(
+        query(collection(db, 'customers'), orderBy('createdAt', 'desc'), limit(200)),
+        (snap) => {
+          setCustomers(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Customer, 'id'>) })));
+          markReady();
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'customers')
+      );
+
+      unsubOrders = onSnapshot(
+        query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(250)),
+        (snap) => {
+          setOrders(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LaundryOrder, 'id'>) })));
+          markReady();
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'orders')
+      );
+    } else if (assignedBranchId) {
+      // Strictly query only the staff member's assigned branch (matches Firestore rules)
+      unsubCustomers = onSnapshot(
+        query(
+          collection(db, 'customers'),
+          where('branchId', '==', assignedBranchId),
+          limit(200)
+        ),
+        (snap) => {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<Customer, 'id'>) }))
+            .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+          setCustomers(list);
+          markReady();
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'customers')
+      );
+
+      unsubOrders = onSnapshot(
+        query(
+          collection(db, 'orders'),
+          where('branchId', '==', assignedBranchId),
+          limit(250)
+        ),
+        (snap) => {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<LaundryOrder, 'id'>) }))
+            .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+          setOrders(list);
+          markReady();
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'orders')
+      );
+    }
 
     const unsubTeam = onSnapshot(
       query(collection(db, 'teamMembers'), limit(50)),
@@ -240,7 +290,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
       unsubSettings();
       unsubInvites();
     };
-  }, [authReady, isAuthorized, isOwner, uid]);
+  }, [authReady, isAuthorized, isOwner, uid, assignedBranchId]);
 
   const createBranch = useCallback(
     async (input: BranchFormInput): Promise<string> => {
@@ -317,18 +367,21 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
 
   const updateCustomer = useCallback(async (id: string, input: CustomerFormInput) => {
     try {
-      await updateDoc(doc(db, 'customers', id), {
+      const payload: Record<string, unknown> = {
         name: input.name.trim().slice(0, 120),
         phone: input.phone.trim().slice(0, 25),
         address: input.address.trim().slice(0, 300),
-        branchId: input.branchId,
         notes: input.notes.trim().slice(0, 300),
         updatedAt: serverTimestamp(),
-      });
+      };
+      if (isOwner) {
+        payload.branchId = input.branchId;
+      }
+      await updateDoc(doc(db, 'customers', id), payload);
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `customers/${id}`);
     }
-  }, []);
+  }, [isOwner]);
 
   const deleteCustomer = useCallback(async (id: string) => {
     try {
@@ -810,8 +863,8 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
     <DashboardDataContext.Provider
       value={{
         branches,
-        customers,
-        orders,
+        customers: needsBranchAssignment ? [] : customers,
+        orders: needsBranchAssignment ? [] : orders,
         teamMembers,
         teamInvites,
         servicePrices,
@@ -819,6 +872,8 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         loadingData,
         selectedBranchId,
         isBranchLocked,
+        assignedBranch,
+        needsBranchAssignment,
         setSelectedBranchId,
         createBranch,
         updateBranch,
