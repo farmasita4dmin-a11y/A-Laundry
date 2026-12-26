@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -15,9 +15,49 @@ import {
   writeBatch,
   serverTimestamp,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, OWNER_EMAIL } from '@/lib/firebase';
+import {
+  auth,
+  db,
+  ensureAuthPersistence,
+  googleProvider,
+  OWNER_EMAIL,
+} from '@/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestoreErrors';
 import { emailToInviteKey, type TeamMember } from '@/lib/types';
+
+function formatAuthError(err: unknown): string {
+  const errObj = err as { code?: string; message?: string };
+  const code = errObj?.code || '';
+  const msg = errObj?.message || String(err);
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
+    return 'Jendela login Google ditutup sebelum selesai. Silakan klik masuk lagi.';
+  }
+  if (code === 'auth/cancelled-popup-request' || msg.includes('cancelled-popup-request')) {
+    return 'Permintaan login sebelumnya masih berjalan. Tutup jendela login lain lalu coba lagi.';
+  }
+  if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+    return 'Popup login diblokir oleh browser. Izinkan popup atau buka aplikasi di tab baru lalu masuk lagi.';
+  }
+  if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+    return `Domain "${hostname}" belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains).`;
+  }
+  if (code === 'auth/operation-not-allowed' || msg.includes('operation-not-allowed')) {
+    return 'Login Google belum diaktifkan di Firebase Console (Authentication → Sign-in method → Google).';
+  }
+  if (code === 'auth/network-request-failed' || msg.includes('network-request-failed')) {
+    return 'Koneksi ke server Google/Firebase gagal. Periksa koneksi internet lalu coba lagi.';
+  }
+  if (code === 'auth/web-storage-unsupported' || msg.includes('web-storage-unsupported')) {
+    return 'Browser memblokir penyimpanan login di jendela ini. Buka aplikasi di tab baru lalu coba lagi.';
+  }
+  if (code === 'auth/invalid-api-key' || msg.includes('invalid-api-key')) {
+    return 'Konfigurasi Firebase API key tidak valid. Periksa kembali firebase-applet-config.json.';
+  }
+  console.error('Google Sign-In error:', code, msg);
+  return `Gagal masuk dengan Google${code ? ` (${code})` : ''}. Coba buka aplikasi di tab baru atau muat ulang halaman.`;
+}
 
 interface AuthContextValue {
   user: User | null;
@@ -40,6 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState('');
+  const signInInFlightRef = useRef(false);
 
   const ensureMemberProfile = useCallback(async (firebaseUser: User): Promise<TeamMember | null> => {
     const email = (firebaseUser.email || '').trim().toLowerCase();
@@ -199,20 +240,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [ensureMemberProfile]);
 
   const signInWithGoogle = useCallback(async () => {
+    if (signInInFlightRef.current) return;
+    signInInFlightRef.current = true;
     setAuthLoading(true);
     setAuthError('');
     try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('popup-closed-by-user')) {
-        setAuthError('Login dibatalkan.');
-      } else if (msg.includes('popup-blocked')) {
-        setAuthError('Popup login diblokir oleh browser. Mohon izinkan popup untuk situs ini.');
-      } else {
-        setAuthError('Gagal masuk dengan Google. Silakan coba lagi.');
+      await ensureAuthPersistence();
+      const cred = await signInWithPopup(auth, googleProvider);
+      if (cred.user) {
+        setUser(cred.user);
       }
+    } catch (err) {
+      setAuthError(formatAuthError(err));
     } finally {
+      signInInFlightRef.current = false;
       setAuthLoading(false);
     }
   }, []);

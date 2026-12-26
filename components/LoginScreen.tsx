@@ -134,15 +134,25 @@ export function LoginScreen() {
             </button>
 
             {authError && (
-              <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-                {authError}
-              </p>
+              <div className="text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5 space-y-2 leading-relaxed">
+                <p>{authError}</p>
+                {typeof window !== 'undefined' && (
+                  <a
+                    href={window.location.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-red-900 underline hover:text-red-700"
+                  >
+                    Buka di Tab Baru
+                  </a>
+                )}
+              </div>
             )}
 
             <div className="pt-1 flex items-center justify-between text-xs text-slate-500">
-              <span>Pemilik &amp; Karyawan</span>
+              <span>Pemilik &amp; Karyawan Terverifikasi</span>
               <span aria-hidden="true">·</span>
-              <span>Sinkronisasi Firebase Real-Time</span>
+              <span>Firebase Real-Time</span>
             </div>
           </div>
 
