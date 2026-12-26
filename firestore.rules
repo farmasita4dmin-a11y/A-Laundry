@@ -270,7 +270,7 @@ service cloud.firestore {
     // Branches (all active team members manage branches; only owner deletes)
     match /branches/{branchId} {
       allow get: if isValidId(branchId) && isActiveMember();
-      allow list: if isActiveMember() && resource.data.name is string;
+      allow list: if isActiveMember();
       allow create: if isValidId(branchId) &&
         isValidBranch(incoming()) &&
         incoming().createdByUid == request.auth.uid &&
@@ -292,7 +292,7 @@ service cloud.firestore {
     // Customers (strictly restricted to active team members — PII protection)
     match /customers/{customerId} {
       allow get: if isValidId(customerId) && isActiveMember();
-      allow list: if isActiveMember() && resource.data.branchId is string;
+      allow list: if isActiveMember();
       allow create: if isValidId(customerId) &&
         isValidCustomer(incoming()) &&
         incoming().createdByUid == request.auth.uid &&
@@ -320,7 +320,7 @@ service cloud.firestore {
     // Orders (strictly restricted to active team members; terminal lock after 'diambil')
     match /orders/{orderId} {
       allow get: if isValidId(orderId) && isActiveMember();
-      allow list: if isActiveMember() && resource.data.branchId is string;
+      allow list: if isActiveMember();
       allow create: if isValidId(orderId) &&
         isValidOrder(incoming()) &&
         incoming().createdByUid == request.auth.uid &&
@@ -379,7 +379,7 @@ service cloud.firestore {
       allow get: if isValidId(memberId) && isVerified() && (
         request.auth.uid == memberId || isOwner() || isActiveMember()
       );
-      allow list: if isActiveMember() && resource.data.uid is string;
+      allow list: if isActiveMember();
       allow create: if isValidId(memberId) &&
         isVerified() &&
         isValidTeamMember(incoming()) &&
@@ -423,7 +423,7 @@ service cloud.firestore {
       allow get: if isValidId(inviteId) && isVerified() && (
         isOwner() || resource == null || existing().email == request.auth.token.email
       );
-      allow list: if isOwner() && resource.data.email is string;
+      allow list: if isOwner();
       allow create: if isValidId(inviteId) &&
         isValidTeamInvite(incoming()) &&
         incoming().invitedByUid == request.auth.uid &&
@@ -450,7 +450,7 @@ service cloud.firestore {
     // Service Prices catalog
     match /servicePrices/{serviceId} {
       allow get: if isValidId(serviceId) && isActiveMember();
-      allow list: if isActiveMember() && resource.data.name is string;
+      allow list: if isActiveMember();
       allow create: if isValidId(serviceId) &&
         isValidServicePrice(incoming()) &&
         incoming().createdByUid == request.auth.uid &&
