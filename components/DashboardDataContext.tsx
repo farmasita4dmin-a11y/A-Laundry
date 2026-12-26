@@ -19,14 +19,18 @@ import {
 import { db } from '@/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestoreErrors';
 import {
+  buildAttendanceId,
+  calculateDurationMinutes,
   DEFAULT_SERVICE_PRESETS,
   DEFAULT_WA_TEMPLATES,
   emailToInviteKey,
   generateOrderCode,
   getCurrentMonthStr,
+  getCurrentTimeStr,
   getTodayDateStr,
   summarizeItemsQty,
   type AppSetting,
+  type AttendanceRecord,
   type Branch,
   type Customer,
   type LaundryOrder,
@@ -76,6 +80,7 @@ interface DashboardDataValue {
   teamMembers: TeamMember[];
   teamInvites: TeamInvite[];
   servicePrices: ServicePrice[];
+  attendanceRecords: AttendanceRecord[];
   settings: AppSetting | null;
   loadingData: boolean;
   selectedBranchId: string;
@@ -116,6 +121,14 @@ interface DashboardDataValue {
     waTemplateReady: string;
     waTemplateReceipt: string;
   }) => Promise<void>;
+  checkInAttendance: (notes?: string) => Promise<void>;
+  checkOutAttendance: (record: AttendanceRecord, notes?: string) => Promise<void>;
+  ownerCloseAttendance: (
+    record: AttendanceRecord,
+    checkOutTime: string,
+    notes?: string
+  ) => Promise<void>;
+  deleteAttendanceRecord: (recordId: string) => Promise<void>;
   seedInitialData: () => Promise<void>;
 }
 
@@ -129,6 +142,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [teamInvites, setTeamInvites] = useState<TeamInvite[]>([]);
   const [servicePrices, setServicePrices] = useState<ServicePrice[]>([]);
+  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
   const [settings, setSettings] = useState<AppSetting | null>(null);
   const [loadedUid, setLoadedUid] = useState<string>('');
   const [selectedBranchState, setSelectedBranchState] = useState<string>('all');
@@ -269,6 +283,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
     );
 
     let unsubInvites = () => {};
+    let unsubAttendance = () => {};
     if (isOwner) {
       unsubInvites = onSnapshot(
         query(collection(db, 'teamInvites'), limit(50)),
@@ -278,6 +293,27 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
           );
         },
         (err) => handleFirestoreError(err, OperationType.LIST, 'teamInvites')
+      );
+
+      unsubAttendance = onSnapshot(
+        query(collection(db, 'attendance'), orderBy('date', 'desc'), limit(500)),
+        (snap) => {
+          setAttendanceRecords(
+            snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AttendanceRecord, 'id'>) }))
+          );
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'attendance')
+      );
+    } else if (assignedBranchId) {
+      unsubAttendance = onSnapshot(
+        query(collection(db, 'attendance'), where('employeeUid', '==', uid), limit(200)),
+        (snap) => {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<AttendanceRecord, 'id'>) }))
+            .sort((a, b) => b.date.localeCompare(a.date));
+          setAttendanceRecords(list);
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'attendance')
       );
     }
 
@@ -289,6 +325,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
       unsubServices();
       unsubSettings();
       unsubInvites();
+      unsubAttendance();
     };
   }, [authReady, isAuthorized, isOwner, uid, assignedBranchId]);
 
@@ -701,6 +738,100 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
     [uid]
   );
 
+  const checkInAttendance = useCallback(
+    async (notes = '') => {
+      const targetBranch = assignedBranch;
+      if (!targetBranch) {
+        throw new Error('Cabang tugas belum ditentukan oleh pemilik.');
+      }
+      const dateStr = getTodayDateStr();
+      const monthStr = getCurrentMonthStr();
+      const checkInTime = getCurrentTimeStr();
+      const attendanceId = buildAttendanceId(uid, dateStr);
+      const email = (profile?.email || user?.email || '').trim().toLowerCase();
+      const employeeName = (profile?.displayName || user?.displayName || 'Karyawan').slice(0, 100);
+
+      try {
+        await setDoc(doc(db, 'attendance', attendanceId), {
+          employeeUid: uid,
+          employeeName,
+          employeeEmail: email,
+          branchId: targetBranch.id,
+          branchName: targetBranch.name,
+          date: dateStr,
+          month: monthStr,
+          checkInTime,
+          checkOutTime: '',
+          durationMinutes: 0,
+          status: 'hadir',
+          notes: notes.trim().slice(0, 200),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `attendance/${attendanceId}`);
+      }
+    },
+    [assignedBranch, profile?.displayName, profile?.email, uid, user?.displayName, user?.email]
+  );
+
+  const checkOutAttendance = useCallback(async (record: AttendanceRecord, notes?: string) => {
+    const checkOutTime = getCurrentTimeStr();
+    const durationMinutes = calculateDurationMinutes(record.checkInTime, checkOutTime);
+    const nextNotes = (notes !== undefined ? notes : record.notes).trim().slice(0, 200);
+    try {
+      await updateDoc(doc(db, 'attendance', record.id), {
+        checkOutTime,
+        durationMinutes,
+        status: 'selesai',
+        notes: nextNotes,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `attendance/${record.id}`);
+    }
+  }, []);
+
+  const ownerCloseAttendance = useCallback(
+    async (record: AttendanceRecord, checkOutTime: string, notes?: string) => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat mengoreksi presensi.');
+      }
+      const cleanTime = checkOutTime.trim();
+      if (!/^[0-9]{2}:[0-9]{2}$/.test(cleanTime)) {
+        throw new Error('Format jam pulang harus JJ:MM.');
+      }
+      const durationMinutes = calculateDurationMinutes(record.checkInTime, cleanTime);
+      const nextNotes = (notes !== undefined ? notes : record.notes).trim().slice(0, 200);
+      try {
+        await updateDoc(doc(db, 'attendance', record.id), {
+          checkOutTime: cleanTime,
+          durationMinutes,
+          status: 'selesai',
+          notes: nextNotes,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `attendance/${record.id}`);
+      }
+    },
+    [isOwner]
+  );
+
+  const deleteAttendanceRecord = useCallback(
+    async (recordId: string) => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat menghapus presensi.');
+      }
+      try {
+        await deleteDoc(doc(db, 'attendance', recordId));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `attendance/${recordId}`);
+      }
+    },
+    [isOwner]
+  );
+
   // Explicit user-triggered starter setup (<= 10 docs strictly to respect quota rules)
   const seedInitialData = useCallback(async () => {
     if (branches.length > 0) return;
@@ -884,6 +1015,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         teamMembers,
         teamInvites,
         servicePrices,
+        attendanceRecords: needsBranchAssignment ? [] : attendanceRecords,
         settings,
         loadingData,
         selectedBranchId,
@@ -909,6 +1041,10 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         saveServicePrice,
         deleteServicePrice,
         saveSettings,
+        checkInAttendance,
+        checkOutAttendance,
+        ownerCloseAttendance,
+        deleteAttendanceRecord,
         seedInitialData,
       }}
     >

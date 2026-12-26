@@ -13,6 +13,7 @@ export type PaymentMethod = 'tunai' | 'qris' | 'transfer';
 export type ServiceUnit = 'kg' | 'pcs' | 'pasang' | 'set';
 export type UserRole = 'owner' | 'staff';
 export type MemberStatus = 'active' | 'pending';
+export type AttendanceStatus = 'hadir' | 'selesai';
 
 export interface OrderItem {
   name: string;
@@ -131,6 +132,24 @@ export interface AppSetting {
   waTemplateReady: string;
   waTemplateReceipt: string;
   updatedByUid: string;
+  updatedAt?: Timestamp | null;
+}
+
+export interface AttendanceRecord {
+  id: string;
+  employeeUid: string;
+  employeeName: string;
+  employeeEmail: string;
+  branchId: string;
+  branchName: string;
+  date: string;
+  month: string;
+  checkInTime: string;
+  checkOutTime: string;
+  durationMinutes: number;
+  status: AttendanceStatus;
+  notes: string;
+  createdAt?: Timestamp | null;
   updatedAt?: Timestamp | null;
 }
 
@@ -285,6 +304,36 @@ export function getTodayDateStr(): string {
 
 export function getCurrentMonthStr(): string {
   return getTodayDateStr().slice(0, 7);
+}
+
+export function getCurrentTimeStr(): string {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
+export function calculateDurationMinutes(checkInTime: string, checkOutTime: string): number {
+  const [inH, inM] = checkInTime.split(':').map(Number);
+  const [outH, outM] = checkOutTime.split(':').map(Number);
+  if ([inH, inM, outH, outM].some((n) => Number.isNaN(n))) return 0;
+  const start = inH * 60 + inM;
+  const end = outH * 60 + outM;
+  if (end >= start) return Math.min(1440, end - start);
+  return Math.min(1440, 24 * 60 - start + end);
+}
+
+export function formatDurationLabel(minutes: number): string {
+  const safe = Math.max(0, Math.round(minutes || 0));
+  const h = Math.floor(safe / 60);
+  const m = safe % 60;
+  if (h === 0) return `${m} mnt`;
+  if (m === 0) return `${h} jam`;
+  return `${h}j ${m}m`;
+}
+
+export function buildAttendanceId(employeeUid: string, dateStr: string): string {
+  return `${employeeUid}_${dateStr}`;
 }
 
 export function generateOrderCode(branchCode = 'AL'): string {

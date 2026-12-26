@@ -51,6 +51,14 @@ service cloud.firestore {
       return m is string && m.size() == 7 && m.matches('^[0-9]{4}-[0-9]{2}$');
     }
 
+    function isValidTimeStr(t) {
+      return t is string && t.size() == 5 && t.matches('^[0-9]{2}:[0-9]{2}$');
+    }
+
+    function isValidOptionalTimeStr(t) {
+      return t is string && t.size() <= 5 && t.matches('^([0-9]{2}:[0-9]{2})?$');
+    }
+
     function isBootstrappedOwner() {
       return isVerified() && request.auth.token.email == 'farmasita4dmin@gmail.com';
     }
@@ -277,6 +285,33 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidAttendance(data) {
+      return data.keys().hasAll([
+          'employeeUid', 'employeeName', 'employeeEmail', 'branchId', 'branchName',
+          'date', 'month', 'checkInTime', 'checkOutTime', 'durationMinutes',
+          'status', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'employeeUid', 'employeeName', 'employeeEmail', 'branchId', 'branchName',
+          'date', 'month', 'checkInTime', 'checkOutTime', 'durationMinutes',
+          'status', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.employeeUid) &&
+        data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 100 &&
+        isValidEmail(data.employeeEmail) &&
+        isValidId(data.branchId) &&
+        data.branchName is string && data.branchName.size() >= 2 && data.branchName.size() <= 100 &&
+        isValidDateStr(data.date) &&
+        isValidMonthStr(data.month) &&
+        isValidTimeStr(data.checkInTime) &&
+        isValidOptionalTimeStr(data.checkOutTime) &&
+        data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 1440 &&
+        data.status in ['hadir', 'selesai'] &&
+        data.notes is string && data.notes.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
 
     // Branches (all active team members can read branch info; only owner creates/updates/deletes)
@@ -500,6 +535,55 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         isOwner();
       allow delete: if false;
+    }
+
+    // Employee Attendance (staff can read/create/check-out own records for assigned branch; owner reads/manages all)
+    match /attendance/{attendanceId} {
+      allow get: if isValidId(attendanceId) && (
+        isOwner() ||
+        (isActiveMember() && resource == null && attendanceId.matches('^' + request.auth.uid + '_[0-9]{4}-[0-9]{2}-[0-9]{2}$')) ||
+        (isActiveMember() && existing().employeeUid == request.auth.uid)
+      );
+      allow list: if isOwner() || (
+        isActiveMember() &&
+        resource.data.employeeUid == request.auth.uid
+      );
+      allow create: if isValidId(attendanceId) &&
+        isActiveMember() &&
+        isValidAttendance(incoming()) &&
+        attendanceId == request.auth.uid + '_' + incoming().date &&
+        incoming().employeeUid == request.auth.uid &&
+        incoming().employeeEmail == request.auth.token.email &&
+        canAccessBranch(incoming().branchId) &&
+        exists(/databases/$(database)/documents/branches/$(incoming().branchId)) &&
+        incoming().status == 'hadir' &&
+        incoming().checkOutTime == '' &&
+        incoming().durationMinutes == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(attendanceId) &&
+        isValidAttendance(incoming()) &&
+        incoming().employeeUid == existing().employeeUid &&
+        incoming().employeeEmail == existing().employeeEmail &&
+        incoming().branchId == existing().branchId &&
+        incoming().date == existing().date &&
+        incoming().month == existing().month &&
+        incoming().checkInTime == existing().checkInTime &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'checkOutTime', 'durationMinutes', 'status', 'notes', 'updatedAt'
+          ])) ||
+          (isActiveMember() &&
+            existing().employeeUid == request.auth.uid &&
+            existing().status == 'hadir' &&
+            incoming().status == 'selesai' &&
+            incoming().checkOutTime.size() == 5 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'checkOutTime', 'durationMinutes', 'status', 'notes', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(attendanceId) && isOwner();
     }
   }
 }

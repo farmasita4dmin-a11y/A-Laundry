@@ -579,6 +579,113 @@
         "updatedByUid",
         "updatedAt"
       ]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Catatan presensi harian karyawan per cabang (absen masuk dan pulang).",
+      "type": "object",
+      "properties": {
+        "employeeUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID karyawan yang melakukan presensi"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Nama karyawan saat presensi"
+        },
+        "employeeEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Email Google karyawan"
+        },
+        "branchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID cabang tugas karyawan"
+        },
+        "branchName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Snapshot nama cabang"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Tanggal presensi YYYY-MM-DD"
+        },
+        "month": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "description": "Bulan presensi YYYY-MM"
+        },
+        "checkInTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "Jam masuk HH:mm"
+        },
+        "checkOutTime": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([0-9]{2}:[0-9]{2})?$",
+          "description": "Jam pulang HH:mm (kosong jika belum pulang)"
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Total durasi kerja dalam menit"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["hadir", "selesai"],
+          "description": "Status presensi harian"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Catatan shift atau keterangan presensi"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server absen masuk"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server pembaruan terakhir"
+        }
+      },
+      "required": [
+        "employeeUid",
+        "employeeName",
+        "employeeEmail",
+        "branchId",
+        "branchName",
+        "date",
+        "month",
+        "checkInTime",
+        "checkOutTime",
+        "durationMinutes",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -613,6 +720,10 @@
     "/settings/{settingId}": {
       "schema": { "$ref": "#/entities/AppSetting" },
       "description": "Konfigurasi notifikasi WhatsApp dan profil usaha"
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/Attendance" },
+      "description": "Data presensi harian karyawan per cabang"
     }
   }
 }

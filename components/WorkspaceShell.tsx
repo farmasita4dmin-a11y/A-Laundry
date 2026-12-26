@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  CalendarCheck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { LaundryOrder } from '@/lib/types';
@@ -26,6 +27,8 @@ import { CustomersView } from './CustomersView';
 import { ReportsView } from './ReportsView';
 import { BranchesTeamView } from './BranchesTeamView';
 import { UsersView } from './UsersView';
+import { EmployeeAttendanceView } from './EmployeeAttendanceView';
+import { AttendanceRecapView } from './AttendanceRecapView';
 import { OrderFormModal } from './OrderFormModal';
 import { ReceiptModal } from './ReceiptModal';
 import { WhatsAppPromptModal } from './WhatsAppPromptModal';
@@ -38,6 +41,7 @@ type NavTab =
   | 'pesanan'
   | 'pelacakan'
   | 'pelanggan'
+  | 'presensi'
   | 'laporan'
   | 'cabang'
   | 'pengguna';
@@ -53,6 +57,7 @@ const NAV_ITEMS: {
   { id: 'pesanan', label: 'Pesanan', title: 'Manajemen Pesanan', icon: ClipboardList },
   { id: 'pelacakan', label: 'Pelacakan', title: 'Pelacakan Real-Time', icon: Activity },
   { id: 'pelanggan', label: 'Pelanggan', title: 'Data Pelanggan', icon: Users },
+  { id: 'presensi', label: 'Presensi', title: 'Presensi Karyawan', icon: CalendarCheck },
   {
     id: 'laporan',
     label: 'Laporan',
@@ -124,7 +129,13 @@ export function WorkspaceShell() {
 
   const lockedBranch = assignedBranch || (isBranchLocked ? branchById[selectedBranchId] : undefined);
   const headerTitle =
-    effectiveTab === 'ringkasan' && !isOwner ? 'Ringkasan Cabang' : currentNav.title;
+    effectiveTab === 'ringkasan' && !isOwner
+      ? 'Ringkasan Cabang'
+      : effectiveTab === 'presensi'
+        ? isOwner
+          ? 'Rekap Presensi Karyawan'
+          : 'Presensi Cabang'
+        : currentNav.title;
 
   const handleTriggerWaPrompt = (order: LaundryOrder) => {
     const autoEnabled = settings?.autoPromptWa ?? true;
@@ -389,6 +400,8 @@ export function WorkspaceShell() {
                   />
                 )}
                 {effectiveTab === 'pelanggan' && <CustomersView />}
+                {effectiveTab === 'presensi' &&
+                  (isOwner ? <AttendanceRecapView /> : <EmployeeAttendanceView />)}
                 {effectiveTab === 'laporan' && isOwner && <ReportsView />}
                 {effectiveTab === 'cabang' && isOwner && <BranchesTeamView />}
                 {effectiveTab === 'pengguna' && isOwner && <UsersView />}
