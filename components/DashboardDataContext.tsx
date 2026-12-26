@@ -32,7 +32,9 @@ import {
   type AppSetting,
   type AttendanceRecord,
   type Branch,
+  type BranchEmployee,
   type Customer,
+  type EmployeeOption,
   type LaundryOrder,
   type OrderItem,
   type OrderStatus,
@@ -81,6 +83,10 @@ interface DashboardDataValue {
   teamInvites: TeamInvite[];
   servicePrices: ServicePrice[];
   attendanceRecords: AttendanceRecord[];
+  branchEmployees: BranchEmployee[];
+  branchEmployeeOptions: EmployeeOption[];
+  selectedEmployee: EmployeeOption | null;
+  setSelectedEmployeeKey: (key: string) => void;
   settings: AppSetting | null;
   loadingData: boolean;
   selectedBranchId: string;
@@ -121,7 +127,7 @@ interface DashboardDataValue {
     waTemplateReady: string;
     waTemplateReceipt: string;
   }) => Promise<void>;
-  checkInAttendance: (notes?: string) => Promise<void>;
+  checkInAttendance: (notes?: string, employeeOverride?: EmployeeOption) => Promise<void>;
   checkOutAttendance: (record: AttendanceRecord, notes?: string) => Promise<void>;
   ownerCloseAttendance: (
     record: AttendanceRecord,
@@ -129,6 +135,16 @@ interface DashboardDataValue {
     notes?: string
   ) => Promise<void>;
   deleteAttendanceRecord: (recordId: string) => Promise<void>;
+  createBranchEmployee: (input: {
+    name: string;
+    branchId: string;
+    roleLabel: string;
+  }) => Promise<string>;
+  updateBranchEmployee: (
+    id: string,
+    input: { name: string; branchId: string; roleLabel: string; isActive: boolean }
+  ) => Promise<void>;
+  deleteBranchEmployee: (id: string) => Promise<void>;
   seedInitialData: () => Promise<void>;
 }
 
@@ -143,6 +159,8 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
   const [teamInvites, setTeamInvites] = useState<TeamInvite[]>([]);
   const [servicePrices, setServicePrices] = useState<ServicePrice[]>([]);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
+  const [branchEmployees, setBranchEmployees] = useState<BranchEmployee[]>([]);
+  const [selectedEmployeeKeyState, setSelectedEmployeeKeyState] = useState<string>('');
   const [settings, setSettings] = useState<AppSetting | null>(null);
   const [loadedUid, setLoadedUid] = useState<string>('');
   const [selectedBranchState, setSelectedBranchState] = useState<string>('all');
@@ -156,6 +174,30 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
   const isBranchLocked = Boolean(!isOwner && assignedBranchId);
   const needsBranchAssignment = Boolean(!isOwner && !assignedBranchId);
   const selectedBranchId = isBranchLocked ? assignedBranchId : selectedBranchState;
+
+  const branchEmployeeOptions: EmployeeOption[] = React.useMemo(() => {
+    if (isOwner || !assignedBranchId) return [];
+    const roster = branchEmployees
+      .filter((e) => e.branchId === assignedBranchId && e.isActive)
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((e) => ({
+        key: e.id,
+        name: e.name,
+        roleLabel: e.roleLabel || 'Karyawan',
+      }));
+    if (roster.length > 0) return roster;
+    const fallbackName = (profile?.displayName || user?.displayName || 'Karyawan').slice(0, 100);
+    return [{ key: uid || 'staff', name: fallbackName, roleLabel: 'Karyawan' }];
+  }, [isOwner, assignedBranchId, branchEmployees, profile?.displayName, user?.displayName, uid]);
+
+  const selectedEmployee: EmployeeOption | null =
+    branchEmployeeOptions.find((opt) => opt.key === selectedEmployeeKeyState) ||
+    branchEmployeeOptions[0] ||
+    null;
+
+  const setSelectedEmployeeKey = useCallback((key: string) => {
+    setSelectedEmployeeKeyState(key);
+  }, []);
 
   const setSelectedBranchId = useCallback(
     (id: string) => {
@@ -284,6 +326,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
 
     let unsubInvites = () => {};
     let unsubAttendance = () => {};
+    let unsubBranchEmployees = () => {};
     if (isOwner) {
       unsubInvites = onSnapshot(
         query(collection(db, 'teamInvites'), limit(50)),
@@ -304,9 +347,20 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         },
         (err) => handleFirestoreError(err, OperationType.LIST, 'attendance')
       );
+
+      unsubBranchEmployees = onSnapshot(
+        query(collection(db, 'branchEmployees'), limit(200)),
+        (snap) => {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<BranchEmployee, 'id'>) }))
+            .sort((a, b) => a.branchName.localeCompare(b.branchName) || a.name.localeCompare(b.name));
+          setBranchEmployees(list);
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'branchEmployees')
+      );
     } else if (assignedBranchId) {
       unsubAttendance = onSnapshot(
-        query(collection(db, 'attendance'), where('employeeUid', '==', uid), limit(200)),
+        query(collection(db, 'attendance'), where('branchId', '==', assignedBranchId), limit(300)),
         (snap) => {
           const list = snap.docs
             .map((d) => ({ id: d.id, ...(d.data() as Omit<AttendanceRecord, 'id'>) }))
@@ -314,6 +368,21 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
           setAttendanceRecords(list);
         },
         (err) => handleFirestoreError(err, OperationType.LIST, 'attendance')
+      );
+
+      unsubBranchEmployees = onSnapshot(
+        query(
+          collection(db, 'branchEmployees'),
+          where('branchId', '==', assignedBranchId),
+          limit(100)
+        ),
+        (snap) => {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<BranchEmployee, 'id'>) }))
+            .sort((a, b) => a.name.localeCompare(b.name));
+          setBranchEmployees(list);
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'branchEmployees')
       );
     }
 
@@ -326,6 +395,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
       unsubSettings();
       unsubInvites();
       unsubAttendance();
+      unsubBranchEmployees();
     };
   }, [authReady, isAuthorized, isOwner, uid, assignedBranchId]);
 
@@ -739,20 +809,28 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
   );
 
   const checkInAttendance = useCallback(
-    async (notes = '') => {
+    async (notes = '', employeeOverride?: EmployeeOption) => {
       const targetBranch = assignedBranch;
       if (!targetBranch) {
         throw new Error('Cabang tugas belum ditentukan oleh pemilik.');
       }
+      const targetEmployee = employeeOverride || selectedEmployee;
       const dateStr = getTodayDateStr();
       const monthStr = getCurrentMonthStr();
       const checkInTime = getCurrentTimeStr();
-      const attendanceId = buildAttendanceId(uid, dateStr);
+      const employeeKey = (targetEmployee?.key || uid).replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 96);
+      const attendanceId = buildAttendanceId(employeeKey, dateStr);
       const email = (profile?.email || user?.email || '').trim().toLowerCase();
-      const employeeName = (profile?.displayName || user?.displayName || 'Karyawan').slice(0, 100);
+      const employeeName = (
+        targetEmployee?.name ||
+        profile?.displayName ||
+        user?.displayName ||
+        'Karyawan'
+      ).slice(0, 100);
 
       try {
         await setDoc(doc(db, 'attendance', attendanceId), {
+          employeeKey,
           employeeUid: uid,
           employeeName,
           employeeEmail: email,
@@ -772,7 +850,15 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         handleFirestoreError(err, OperationType.CREATE, `attendance/${attendanceId}`);
       }
     },
-    [assignedBranch, profile?.displayName, profile?.email, uid, user?.displayName, user?.email]
+    [
+      assignedBranch,
+      selectedEmployee,
+      profile?.displayName,
+      profile?.email,
+      uid,
+      user?.displayName,
+      user?.email,
+    ]
   );
 
   const checkOutAttendance = useCallback(async (record: AttendanceRecord, notes?: string) => {
@@ -827,6 +913,77 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         await deleteDoc(doc(db, 'attendance', recordId));
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, `attendance/${recordId}`);
+      }
+    },
+    [isOwner]
+  );
+
+  const createBranchEmployee = useCallback(
+    async (input: { name: string; branchId: string; roleLabel: string }): Promise<string> => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat menambah karyawan cabang.');
+      }
+      const branch = branches.find((b) => b.id === input.branchId);
+      if (!branch) {
+        throw new Error('Cabang tidak ditemukan.');
+      }
+      const ref = doc(collection(db, 'branchEmployees'));
+      try {
+        await setDoc(ref, {
+          name: input.name.trim().slice(0, 100),
+          branchId: branch.id,
+          branchName: branch.name,
+          roleLabel: input.roleLabel.trim().slice(0, 60),
+          isActive: true,
+          createdByUid: uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        return ref.id;
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `branchEmployees/${ref.id}`);
+      }
+    },
+    [branches, isOwner, uid]
+  );
+
+  const updateBranchEmployee = useCallback(
+    async (
+      id: string,
+      input: { name: string; branchId: string; roleLabel: string; isActive: boolean }
+    ) => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat mengubah karyawan cabang.');
+      }
+      const branch = branches.find((b) => b.id === input.branchId);
+      if (!branch) {
+        throw new Error('Cabang tidak ditemukan.');
+      }
+      try {
+        await updateDoc(doc(db, 'branchEmployees', id), {
+          name: input.name.trim().slice(0, 100),
+          branchId: branch.id,
+          branchName: branch.name,
+          roleLabel: input.roleLabel.trim().slice(0, 60),
+          isActive: input.isActive,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `branchEmployees/${id}`);
+      }
+    },
+    [branches, isOwner]
+  );
+
+  const deleteBranchEmployee = useCallback(
+    async (id: string) => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat menghapus karyawan cabang.');
+      }
+      try {
+        await deleteDoc(doc(db, 'branchEmployees', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `branchEmployees/${id}`);
       }
     },
     [isOwner]
@@ -1016,6 +1173,10 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         teamInvites,
         servicePrices,
         attendanceRecords: needsBranchAssignment ? [] : attendanceRecords,
+        branchEmployees: needsBranchAssignment ? [] : branchEmployees,
+        branchEmployeeOptions,
+        selectedEmployee,
+        setSelectedEmployeeKey,
         settings,
         loadingData,
         selectedBranchId,
@@ -1045,6 +1206,9 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         checkOutAttendance,
         ownerCloseAttendance,
         deleteAttendanceRecord,
+        createBranchEmployee,
+        updateBranchEmployee,
+        deleteBranchEmployee,
         seedInitialData,
       }}
     >

@@ -137,6 +137,7 @@ export interface AppSetting {
 
 export interface AttendanceRecord {
   id: string;
+  employeeKey?: string;
   employeeUid: string;
   employeeName: string;
   employeeEmail: string;
@@ -151,6 +152,24 @@ export interface AttendanceRecord {
   notes: string;
   createdAt?: Timestamp | null;
   updatedAt?: Timestamp | null;
+}
+
+export interface BranchEmployee {
+  id: string;
+  name: string;
+  branchId: string;
+  branchName: string;
+  roleLabel: string;
+  isActive: boolean;
+  createdByUid: string;
+  createdAt?: Timestamp | null;
+  updatedAt?: Timestamp | null;
+}
+
+export interface EmployeeOption {
+  key: string;
+  name: string;
+  roleLabel: string;
 }
 
 export const ORDER_STATUS_LIST: {
@@ -332,8 +351,9 @@ export function formatDurationLabel(minutes: number): string {
   return `${h}j ${m}m`;
 }
 
-export function buildAttendanceId(employeeUid: string, dateStr: string): string {
-  return `${employeeUid}_${dateStr}`;
+export function buildAttendanceId(employeeKey: string, dateStr: string): string {
+  const safeKey = employeeKey.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 96) || 'emp';
+  return `${safeKey}_${dateStr}`;
 }
 
 export function generateOrderCode(branchCode = 'AL'): string {

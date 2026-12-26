@@ -585,25 +585,32 @@
       "description": "Catatan presensi harian karyawan per cabang (absen masuk dan pulang).",
       "type": "object",
       "properties": {
+        "employeeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID unik karyawan (branchEmployee.id atau UID akun)"
+        },
         "employeeUid": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "UID karyawan yang melakukan presensi"
+          "description": "UID akun Google yang mencatat presensi"
         },
         "employeeName": {
           "type": "string",
           "minLength": 1,
           "maxLength": 100,
-          "description": "Nama karyawan saat presensi"
+          "description": "Nama karyawan terpilih saat presensi"
         },
         "employeeEmail": {
           "type": "string",
           "format": "email",
           "minLength": 5,
           "maxLength": 160,
-          "description": "Email Google karyawan"
+          "description": "Email Google akun cabang pencatat"
         },
         "branchId": {
           "type": "string",
@@ -686,6 +693,66 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "BranchEmployee": {
+      "title": "BranchEmployee",
+      "description": "Daftar nama karyawan per cabang yang dapat dipilih saat presensi cabang.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nama lengkap karyawan cabang"
+        },
+        "branchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID cabang penempatan"
+        },
+        "branchName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Snapshot nama cabang"
+        },
+        "roleLabel": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Jabatan atau bagian shift (opsional)"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Status aktif karyawan"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pemilik yang menambahkan"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "branchId",
+        "branchName",
+        "roleLabel",
+        "isActive",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -724,6 +791,10 @@
     "/attendance/{attendanceId}": {
       "schema": { "$ref": "#/entities/Attendance" },
       "description": "Data presensi harian karyawan per cabang"
+    },
+    "/branchEmployees/{employeeId}": {
+      "schema": { "$ref": "#/entities/BranchEmployee" },
+      "description": "Daftar nama karyawan per cabang untuk pilihan presensi"
     }
   }
 }

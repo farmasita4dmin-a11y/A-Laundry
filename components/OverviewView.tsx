@@ -57,6 +57,7 @@ export function OverviewView({
     selectedBranchId,
     isBranchLocked,
     assignedBranch,
+    selectedEmployee,
     setSelectedBranchId,
     updateOrderStatus,
     checkInAttendance,
@@ -78,8 +79,17 @@ export function OverviewView({
   const monthStr = getCurrentMonthStr();
 
   const myTodayAttendance = useMemo(
-    () => (!isOwner ? attendanceRecords.find((r) => r.date === todayStr) || null : null),
-    [isOwner, attendanceRecords, todayStr]
+    () =>
+      !isOwner && selectedEmployee
+        ? attendanceRecords.find(
+            (r) =>
+              r.date === todayStr &&
+              (r.employeeKey
+                ? r.employeeKey === selectedEmployee.key
+                : r.employeeName === selectedEmployee.name)
+          ) || null
+        : null,
+    [isOwner, attendanceRecords, todayStr, selectedEmployee]
   );
 
   const todayPresentCount = useMemo(
@@ -97,8 +107,10 @@ export function OverviewView({
   const handleQuickCheckIn = async () => {
     setAttendanceBusy(true);
     try {
-      await checkInAttendance('');
-      showToast('Presensi masuk hari ini berhasil dicatat.');
+      await checkInAttendance('', selectedEmployee || undefined);
+      showToast(
+        `Presensi masuk ${selectedEmployee?.name || 'karyawan'} berhasil dicatat.`
+      );
     } catch {
       showToast('Gagal mencatat presensi masuk.', 'error');
     } finally {
@@ -111,7 +123,9 @@ export function OverviewView({
     setAttendanceBusy(true);
     try {
       await checkOutAttendance(myTodayAttendance);
-      showToast('Presensi pulang hari ini berhasil dicatat.');
+      showToast(
+        `Presensi pulang ${myTodayAttendance.employeeName} berhasil dicatat.`
+      );
     } catch {
       showToast('Gagal mencatat presensi pulang.', 'error');
     } finally {

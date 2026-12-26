@@ -7,7 +7,10 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  Plus,
   Trash2,
+  UserPlus,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -41,11 +44,15 @@ export function AttendanceRecapView() {
   const {
     branches,
     teamMembers,
+    branchEmployees,
     attendanceRecords,
     selectedBranchId,
     setSelectedBranchId,
     ownerCloseAttendance,
     deleteAttendanceRecord,
+    createBranchEmployee,
+    updateBranchEmployee,
+    deleteBranchEmployee,
   } = useDashboardData();
   const { showToast } = useToast();
 
@@ -57,6 +64,14 @@ export function AttendanceRecapView() {
   const [closeNoteInput, setCloseNoteInput] = useState<string>('');
   const [savingClose, setSavingClose] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // Branch Employees Roster Modal
+  const [rosterOpen, setRosterOpen] = useState(false);
+  const [empName, setEmpName] = useState('');
+  const [empBranchId, setEmpBranchId] = useState('');
+  const [empRole, setEmpRole] = useState('Kasir / Operasional');
+  const [savingEmp, setSavingEmp] = useState(false);
+  const [confirmDeleteEmpId, setConfirmDeleteEmpId] = useState<string | null>(null);
 
   const periodRecords = useMemo(
     () =>
@@ -84,11 +99,17 @@ export function AttendanceRecapView() {
 
   const branchRecap = useMemo(() => {
     return branches.map((branch) => {
-      const bStaffCount = teamMembers.filter(
+      const rosterCount = branchEmployees.filter(
+        (e) => e.branchId === branch.id && e.isActive
+      ).length;
+      const teamCount = teamMembers.filter(
         (m) => m.role === 'staff' && m.status === 'active' && m.branchId === branch.id
       ).length;
+      const bStaffCount = rosterCount > 0 ? rosterCount : teamCount;
       const bRecords = periodRecords.filter((r) => r.branchId === branch.id);
-      const uniqueEmployees = new Set(bRecords.map((r) => r.employeeUid)).size;
+      const uniqueEmployees = new Set(
+        bRecords.map((r) => r.employeeKey || r.employeeUid)
+      ).size;
       const activeNow = bRecords.filter((r) => r.status === 'hadir').length;
       const totalMinutes = bRecords.reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
       return {
@@ -100,7 +121,7 @@ export function AttendanceRecapView() {
         totalMinutes,
       };
     });
-  }, [branches, teamMembers, periodRecords]);
+  }, [branches, branchEmployees, teamMembers, periodRecords]);
 
   const employeeRecap = useMemo(() => {
     const map = new Map<
@@ -118,7 +139,8 @@ export function AttendanceRecapView() {
       }
     >();
     for (const rec of scopedRecords) {
-      const key = `${rec.employeeUid}_${rec.branchId}`;
+      const empId = rec.employeeKey || rec.employeeUid;
+      const key = `${empId}_${rec.branchId}`;
       const existing = map.get(key);
       if (!existing) {
         map.set(key, {
@@ -140,8 +162,79 @@ export function AttendanceRecapView() {
         existing.checkInTimes.push(rec.checkInTime);
       }
     }
-    return Array.from(map.values()).sort((a, b) => a.branchName.localeCompare(b.branchName) || a.employeeName.localeCompare(b.employeeName));
+    return Array.from(map.values()).sort(
+      (a, b) => a.branchName.localeCompare(b.branchName) || a.employeeName.localeCompare(b.employeeName)
+    );
   }, [scopedRecords]);
+
+  const activeRosterList = useMemo(
+    () =>
+      selectedBranchId === 'all'
+        ? branchEmployees
+        : branchEmployees.filter((e) => e.branchId === selectedBranchId),
+    [branchEmployees, selectedBranchId]
+  );
+
+  const handleOpenRoster = () => {
+    setEmpBranchId(selectedBranchId !== 'all' ? selectedBranchId : branches[0]?.id || '');
+    setEmpName('');
+    setEmpRole('Kasir / Operasional');
+    setRosterOpen(true);
+  };
+
+  const handleAddEmployee = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (empName.trim().length < 2) {
+      showToast('Masukkan nama karyawan minimal 2 huruf.', 'error');
+      return;
+    }
+    if (!empBranchId) {
+      showToast('Pilih cabang penempatan terlebih dahulu.', 'error');
+      return;
+    }
+    setSavingEmp(true);
+    try {
+      await createBranchEmployee({
+        name: empName,
+        branchId: empBranchId,
+        roleLabel: empRole,
+      });
+      setEmpName('');
+      showToast('Nama karyawan berhasil ditambahkan ke cabang.');
+    } catch {
+      showToast('Gagal menambahkan nama karyawan.', 'error');
+    } finally {
+      setSavingEmp(false);
+    }
+  };
+
+  const handleToggleEmployee = async (id: string) => {
+    const emp = branchEmployees.find((e) => e.id === id);
+    if (!emp) return;
+    try {
+      await updateBranchEmployee(emp.id, {
+        name: emp.name,
+        branchId: emp.branchId,
+        roleLabel: emp.roleLabel,
+        isActive: !emp.isActive,
+      });
+      showToast(
+        `${emp.name} ${emp.isActive ? 'dinonaktifkan' : 'diaktifkan kembali'}.`
+      );
+    } catch {
+      showToast('Gagal memperbarui status karyawan.', 'error');
+    }
+  };
+
+  const handleDeleteEmployee = async (id: string) => {
+    try {
+      await deleteBranchEmployee(id);
+      setConfirmDeleteEmpId(null);
+      showToast('Nama karyawan dihapus dari daftar cabang.');
+    } catch {
+      showToast('Gagal menghapus nama karyawan.', 'error');
+    }
+  };
 
   const handleOpenCloseModal = (rec: AttendanceRecord) => {
     setClosingRecord(rec);
@@ -183,7 +276,7 @@ export function AttendanceRecapView() {
       'Tanggal',
       'Cabang',
       'Nama Karyawan',
-      'Email',
+      'Akun Pencatat',
       'Jam Masuk',
       'Jam Pulang',
       'Durasi (Menit)',
@@ -222,7 +315,7 @@ export function AttendanceRecapView() {
   return (
     <div className="space-y-6">
       {/* Filter Toolbar */}
-      <div className="bg-white border border-[#E2E8EA] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white border border-[#E2E8EA] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg border border-[#E2E8EA] bg-[#F4F7F7] p-0.5">
             <button
@@ -282,14 +375,24 @@ export function AttendanceRecapView() {
           </select>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExportCsv}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#0D1B1E] bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
-        >
-          <Download className="w-3.5 h-3.5" />
-          Ekspor CSV
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleOpenRoster}
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg transition-colors whitespace-nowrap"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            Kelola Nama Karyawan
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#0D1B1E] bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Ekspor CSV
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -329,70 +432,78 @@ export function AttendanceRecapView() {
 
       {/* Per-Branch Recap Grid */}
       <div className="bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E8EA]">
-          <h3 className="text-sm font-semibold text-[#0D1B1E]">Rekap Presensi per Cabang</h3>
-          <p className="text-xs text-[#5D7277] mt-0.5">
-            Klik cabang untuk memfilter tabel detail ({periodTitle})
-          </p>
+        <div className="px-5 py-4 border-b border-[#E2E8EA] flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold text-[#0D1B1E]">Rekap Presensi per Cabang</h3>
+            <p className="text-xs text-[#5D7277] mt-0.5">
+              Klik cabang untuk memfilter tabel detail ({periodTitle})
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs text-[#5D7277] whitespace-nowrap">
+            <Users className="w-3.5 h-3.5 text-[#0F766E]" />
+            {branchEmployees.filter((e) => e.isActive).length} nama terdaftar
+          </span>
         </div>
 
         {branches.length === 0 ? (
           <div className="p-8 text-center text-sm text-[#5D7277]">Belum ada cabang terdaftar.</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 divide-y md:divide-y-0 md:gap-px bg-[#EDF2F3]">
-            {branchRecap.map(({ branch, bStaffCount, totalEntries, uniqueEmployees, activeNow, totalMinutes }) => {
-              const isActive = selectedBranchId === branch.id;
-              return (
-                <button
-                  key={branch.id}
-                  type="button"
-                  onClick={() => setSelectedBranchId(isActive ? 'all' : branch.id)}
-                  className={`text-left p-5 transition-colors space-y-3 ${
-                    isActive ? 'bg-teal-50/80' : 'bg-white hover:bg-slate-50/80'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <Building2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-                        <p className="text-sm font-semibold text-[#0D1B1E] truncate">
-                          {branch.name}
+            {branchRecap.map(
+              ({ branch, bStaffCount, totalEntries, uniqueEmployees, activeNow, totalMinutes }) => {
+                const isActive = selectedBranchId === branch.id;
+                return (
+                  <button
+                    key={branch.id}
+                    type="button"
+                    onClick={() => setSelectedBranchId(isActive ? 'all' : branch.id)}
+                    className={`text-left p-5 transition-colors space-y-3 ${
+                      isActive ? 'bg-teal-50/80' : 'bg-white hover:bg-slate-50/80'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <Building2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                          <p className="text-sm font-semibold text-[#0D1B1E] truncate">
+                            {branch.name}
+                          </p>
+                        </div>
+                        <p className="text-xs text-[#5D7277] font-mono mt-0.5">
+                          {branch.code} · {bStaffCount} karyawan aktif
                         </p>
                       </div>
-                      <p className="text-xs text-[#5D7277] font-mono mt-0.5">
-                        {branch.code} · {bStaffCount} karyawan aktif
-                      </p>
+                      {isActive && (
+                        <span className="text-[11px] font-semibold text-[#0F766E] whitespace-nowrap">
+                          Aktif
+                        </span>
+                      )}
                     </div>
-                    {isActive && (
-                      <span className="text-[11px] font-semibold text-[#0F766E] whitespace-nowrap">
-                        Aktif
-                      </span>
-                    )}
-                  </div>
 
-                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EDF2F3] text-xs">
-                    <div>
-                      <p className="text-[#5D7277]">{mode === 'harian' ? 'Hadir' : 'Total'}</p>
-                      <p className="font-mono font-semibold tabular-nums text-[#0D1B1E] mt-0.5">
-                        {mode === 'harian' ? `${uniqueEmployees}/${bStaffCount}` : `${totalEntries}x`}
-                      </p>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EDF2F3] text-xs">
+                      <div>
+                        <p className="text-[#5D7277]">{mode === 'harian' ? 'Hadir' : 'Total'}</p>
+                        <p className="font-mono font-semibold tabular-nums text-[#0D1B1E] mt-0.5">
+                          {mode === 'harian' ? `${uniqueEmployees}/${bStaffCount}` : `${totalEntries}x`}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[#5D7277]">Bertugas</p>
+                        <p className="font-mono font-semibold tabular-nums text-[#0F766E] mt-0.5">
+                          {activeNow}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[#5D7277]">Jam Kerja</p>
+                        <p className="font-mono font-semibold tabular-nums text-[#0D1B1E] mt-0.5">
+                          {formatDurationLabel(totalMinutes)}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-[#5D7277]">Bertugas</p>
-                      <p className="font-mono font-semibold tabular-nums text-[#0F766E] mt-0.5">
-                        {activeNow}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[#5D7277]">Jam Kerja</p>
-                      <p className="font-mono font-semibold tabular-nums text-[#0D1B1E] mt-0.5">
-                        {formatDurationLabel(totalMinutes)}
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              }
+            )}
           </div>
         )}
       </div>
@@ -405,7 +516,7 @@ export function AttendanceRecapView() {
               Ringkasan per Karyawan — {formatMonthIndo(selectedMonth)}
             </h3>
             <p className="text-xs text-[#5D7277] mt-0.5">
-              Akumulasi kehadiran dan jam kerja setiap karyawan
+              Akumulasi kehadiran dan jam kerja berdasarkan nama karyawan terpilih
             </p>
           </div>
 
@@ -418,7 +529,7 @@ export function AttendanceRecapView() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#E2E8EA] text-xs font-medium text-[#5D7277] bg-[#F4F7F7]">
-                    <th className="py-3 px-5">Karyawan</th>
+                    <th className="py-3 px-5">Nama Karyawan</th>
                     <th className="py-3 px-4">Cabang</th>
                     <th className="py-3 px-4 text-right">Hadir</th>
                     <th className="py-3 px-4 text-right">Lengkap</th>
@@ -580,6 +691,163 @@ export function AttendanceRecapView() {
           </div>
         )}
       </div>
+
+      {/* Owner Manage Branch Employees Modal */}
+      {rosterOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50">
+          <div className="w-full max-w-2xl bg-white border border-[#E2E8EA] rounded-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-6 py-4 border-b border-[#E2E8EA] flex items-start justify-between gap-3 shrink-0">
+              <div>
+                <h3 className="text-base font-semibold text-[#0D1B1E]">
+                  Kelola Nama Karyawan Cabang
+                </h3>
+                <p className="text-xs text-[#5D7277] mt-0.5">
+                  Nama yang ditambahkan otomatis muncul di pilihan Nama Karyawan di bawah Cabang
+                  Tugas.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRosterOpen(false)}
+                className="p-1.5 text-[#5D7277] hover:bg-slate-100 rounded-md"
+                aria-label="Tutup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleAddEmployee}
+              className="p-6 border-b border-[#EDF2F3] bg-[#F4F7F7]/60 grid grid-cols-1 sm:grid-cols-12 gap-3 shrink-0"
+            >
+              <div className="sm:col-span-4">
+                <label className="block text-[11px] font-medium text-[#5D7277] mb-1">
+                  Nama Karyawan
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  value={empName}
+                  onChange={(e) => setEmpName(e.target.value)}
+                  placeholder="Contoh: Siti Rahma"
+                  className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                />
+              </div>
+              <div className="sm:col-span-4">
+                <label className="block text-[11px] font-medium text-[#5D7277] mb-1">
+                  Cabang Tugas
+                </label>
+                <select
+                  required
+                  value={empBranchId}
+                  onChange={(e) => setEmpBranchId(e.target.value)}
+                  className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                >
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-4 flex items-end gap-2">
+                <div className="flex-1 min-w-0">
+                  <label className="block text-[11px] font-medium text-[#5D7277] mb-1">
+                    Posisi
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={empRole}
+                    onChange={(e) => setEmpRole(e.target.value)}
+                    placeholder="Kasir / Cuci"
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingEmp || branches.length === 0}
+                  className="inline-flex items-center justify-center gap-1 px-3.5 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg shrink-0 whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4" />
+                  Tambah
+                </button>
+              </div>
+            </form>
+
+            <div className="overflow-y-auto flex-1 divide-y divide-[#EDF2F3]">
+              {activeRosterList.length === 0 ? (
+                <div className="p-8 text-center text-sm text-[#5D7277]">
+                  Belum ada nama karyawan terdaftar pada filter cabang ini.
+                </div>
+              ) : (
+                activeRosterList.map((emp) => (
+                  <div
+                    key={emp.id}
+                    className="px-6 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/60"
+                  >
+                    <div className="min-w-0">
+                      <p
+                        className={`text-sm font-medium truncate ${
+                          emp.isActive ? 'text-[#0D1B1E]' : 'text-slate-400 line-through'
+                        }`}
+                      >
+                        {emp.name}
+                      </p>
+                      <p className="text-xs text-[#5D7277] truncate">
+                        {emp.branchName} · {emp.roleLabel || 'Karyawan'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleEmployee(emp.id)}
+                        className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
+                          emp.isActive
+                            ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
+                            : 'text-[#5D7277] bg-slate-100 hover:bg-slate-200'
+                        }`}
+                      >
+                        {emp.isActive ? 'Aktif' : 'Nonaktif'}
+                      </button>
+                      {confirmDeleteEmpId === emp.id ? (
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteEmployee(emp.id)}
+                            className="px-2 py-1 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md whitespace-nowrap"
+                          >
+                            Hapus
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteEmpId(null)}
+                            className="p-1 text-[#5D7277] hover:bg-slate-100 rounded-md"
+                            aria-label="Batal"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteEmpId(emp.id)}
+                          className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
+                          title="Hapus nama karyawan"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Owner Manual Clock-Out Modal */}
       {closingRecord && (

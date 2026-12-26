@@ -8,6 +8,7 @@ import {
   Clock,
   LogIn,
   LogOut,
+  UserCheck,
 } from 'lucide-react';
 import {
   calculateDurationMinutes,
@@ -37,12 +38,20 @@ function formatFullDateIndo(date: Date): string {
 }
 
 export function EmployeeAttendanceView() {
-  const { assignedBranch, attendanceRecords, checkInAttendance, checkOutAttendance } =
-    useDashboardData();
+  const {
+    assignedBranch,
+    branchEmployeeOptions,
+    selectedEmployee,
+    setSelectedEmployeeKey,
+    attendanceRecords,
+    checkInAttendance,
+    checkOutAttendance,
+  } = useDashboardData();
   const { showToast } = useToast();
 
   const [now, setNow] = useState<Date>(() => new Date());
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthStr());
+  const [historyScope, setHistoryScope] = useState<'karyawan' | 'cabang'>('karyawan');
   const [noteInput, setNoteInput] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -53,24 +62,54 @@ export function EmployeeAttendanceView() {
 
   const todayStr = getTodayDateStr();
   const todayRecord = useMemo(
-    () => attendanceRecords.find((r) => r.date === todayStr) || null,
-    [attendanceRecords, todayStr]
+    () =>
+      selectedEmployee
+        ? attendanceRecords.find(
+            (r) =>
+              r.date === todayStr &&
+              (r.employeeKey
+                ? r.employeeKey === selectedEmployee.key
+                : r.employeeName === selectedEmployee.name)
+          ) || null
+        : null,
+    [attendanceRecords, todayStr, selectedEmployee]
   );
 
-  const monthRecords = useMemo(
+  const selectedEmployeeMonthRecords = useMemo(
+    () =>
+      attendanceRecords
+        .filter(
+          (r) =>
+            r.month === selectedMonth &&
+            selectedEmployee &&
+            (r.employeeKey
+              ? r.employeeKey === selectedEmployee.key
+              : r.employeeName === selectedEmployee.name)
+        )
+        .sort((a, b) => b.date.localeCompare(a.date)),
+    [attendanceRecords, selectedMonth, selectedEmployee]
+  );
+
+  const branchMonthRecords = useMemo(
     () =>
       attendanceRecords
         .filter((r) => r.month === selectedMonth)
-        .sort((a, b) => b.date.localeCompare(a.date)),
+        .sort((a, b) => b.date.localeCompare(a.date) || a.employeeName.localeCompare(b.employeeName)),
     [attendanceRecords, selectedMonth]
   );
 
+  const visibleHistory =
+    historyScope === 'karyawan' ? selectedEmployeeMonthRecords : branchMonthRecords;
+
   const stats = useMemo(() => {
-    const totalDays = monthRecords.length;
-    const completedDays = monthRecords.filter((r) => r.status === 'selesai').length;
-    const totalMinutes = monthRecords.reduce((sum, r) => sum + (r.durationMinutes || 0), 0);
+    const totalDays = selectedEmployeeMonthRecords.length;
+    const completedDays = selectedEmployeeMonthRecords.filter((r) => r.status === 'selesai').length;
+    const totalMinutes = selectedEmployeeMonthRecords.reduce(
+      (sum, r) => sum + (r.durationMinutes || 0),
+      0
+    );
     return { totalDays, completedDays, totalMinutes };
-  }, [monthRecords]);
+  }, [selectedEmployeeMonthRecords]);
 
   const elapsedMinutes = useMemo(() => {
     if (!todayRecord || todayRecord.status !== 'hadir') return 0;
@@ -81,15 +120,17 @@ export function EmployeeAttendanceView() {
   }, [todayRecord, now]);
 
   const handleCheckIn = async () => {
-    if (!assignedBranch) {
-      showToast('Cabang tugas Anda belum ditentukan oleh pemilik.', 'error');
+    if (!assignedBranch || !selectedEmployee) {
+      showToast('Cabang tugas atau nama karyawan belum tersedia.', 'error');
       return;
     }
     setSubmitting(true);
     try {
-      await checkInAttendance(noteInput);
+      await checkInAttendance(noteInput, selectedEmployee);
       setNoteInput('');
-      showToast(`Presensi masuk di ${assignedBranch.name} berhasil dicatat.`);
+      showToast(
+        `Presensi masuk ${selectedEmployee.name} di ${assignedBranch.name} berhasil dicatat.`
+      );
     } catch {
       showToast('Gagal mencatat presensi masuk.', 'error');
     } finally {
@@ -104,7 +145,7 @@ export function EmployeeAttendanceView() {
       const mergedNote = noteInput.trim() ? noteInput : todayRecord.notes;
       await checkOutAttendance(todayRecord, mergedNote);
       setNoteInput('');
-      showToast('Presensi pulang berhasil dicatat. Terima kasih atas kerja keras hari ini!');
+      showToast(`Presensi pulang ${todayRecord.employeeName} berhasil dicatat.`);
     } catch {
       showToast('Gagal mencatat presensi pulang.', 'error');
     } finally {
@@ -147,25 +188,51 @@ export function EmployeeAttendanceView() {
 
       {/* Main Clock-In / Clock-Out Card */}
       <div className="bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#EDF2F3]">
-          <div>
-            <h3 className="text-base font-semibold text-[#0D1B1E]">Presensi Hari Ini</h3>
-            <p className="text-xs text-[#5D7277] mt-0.5">{formatDateIndo(todayStr)}</p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#EDF2F3]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-teal-50 text-[#0F766E] flex items-center justify-center shrink-0">
+              <UserCheck className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base font-semibold text-[#0D1B1E] truncate">
+                {selectedEmployee?.name || 'Pilih Nama Karyawan'}
+              </h3>
+              <p className="text-xs text-[#5D7277] mt-0.5">
+                {selectedEmployee?.roleLabel || 'Karyawan'} · {formatDateIndo(todayStr)}
+              </p>
+            </div>
           </div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold">
-            {!todayRecord && <span className="text-[#5D7277]">Belum Absen Masuk</span>}
-            {todayRecord?.status === 'hadir' && (
-              <span className="text-[#0F766E] inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                Sedang Bertugas
-              </span>
-            )}
-            {todayRecord?.status === 'selesai' && (
-              <span className="text-emerald-700 inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Selesai Hari Ini
-              </span>
-            )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              value={selectedEmployee?.key || ''}
+              onChange={(e) => setSelectedEmployeeKey(e.target.value)}
+              className="px-3 py-1.5 text-xs font-medium bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+              aria-label="Pilih nama karyawan"
+            >
+              {branchEmployeeOptions.map((emp) => (
+                <option key={emp.key} value={emp.key}>
+                  {emp.name}
+                  {emp.roleLabel ? ` · ${emp.roleLabel}` : ''}
+                </option>
+              ))}
+            </select>
+
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold">
+              {!todayRecord && <span className="text-[#5D7277]">Belum Absen Masuk</span>}
+              {todayRecord?.status === 'hadir' && (
+                <span className="text-[#0F766E] inline-flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5" />
+                  Sedang Bertugas
+                </span>
+              )}
+              {todayRecord?.status === 'selesai' && (
+                <span className="text-emerald-700 inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Selesai Hari Ini
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -200,7 +267,9 @@ export function EmployeeAttendanceView() {
           <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3 flex items-start gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
             <div className="text-xs text-emerald-900 space-y-0.5">
-              <p className="font-semibold">Presensi hari ini sudah lengkap.</p>
+              <p className="font-semibold">
+                Presensi hari ini untuk {todayRecord.employeeName} sudah lengkap.
+              </p>
               {todayRecord.notes && <p className="text-emerald-800">Catatan: {todayRecord.notes}</p>}
             </div>
           </div>
@@ -227,7 +296,7 @@ export function EmployeeAttendanceView() {
             {!todayRecord ? (
               <button
                 type="button"
-                disabled={submitting || !assignedBranch}
+                disabled={submitting || !assignedBranch || !selectedEmployee}
                 onClick={handleCheckIn}
                 className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
@@ -256,7 +325,9 @@ export function EmployeeAttendanceView() {
           <p className="text-2xl font-semibold font-mono tabular-nums text-[#0D1B1E]">
             {stats.totalDays}
           </p>
-          <p className="text-xs text-[#5D7277]">{formatMonthIndo(selectedMonth)}</p>
+          <p className="text-xs text-[#5D7277]">
+            {selectedEmployee?.name || '-'} · {formatMonthIndo(selectedMonth)}
+          </p>
         </div>
 
         <div className="bg-white border border-[#E2E8EA] rounded-xl p-5 space-y-1">
@@ -280,23 +351,51 @@ export function EmployeeAttendanceView() {
       <div className="bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-[#E2E8EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-[#0D1B1E]">Riwayat Presensi Saya</h3>
+            <h3 className="text-sm font-semibold text-[#0D1B1E]">Riwayat Presensi</h3>
             <p className="text-xs text-[#5D7277] mt-0.5">
-              Catatan kehadiran bulanan pada cabang tugas Anda
+              {historyScope === 'karyawan'
+                ? `Kehadiran ${selectedEmployee?.name || 'karyawan terpilih'}`
+                : `Semua kehadiran di ${assignedBranch?.name || 'cabang ini'}`}
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 shrink-0">
-            <CalendarDays className="w-4 h-4 text-[#5D7277]" />
-            <input
-              type="month"
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-3 py-1.5 text-xs font-medium bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
-            />
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="inline-flex rounded-lg border border-[#E2E8EA] bg-[#F4F7F7] p-0.5">
+              <button
+                type="button"
+                onClick={() => setHistoryScope('karyawan')}
+                className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                  historyScope === 'karyawan'
+                    ? 'bg-white text-[#0D1B1E] shadow-xs'
+                    : 'text-[#5D7277] hover:text-[#0D1B1E]'
+                }`}
+              >
+                Nama Dipilih
+              </button>
+              <button
+                type="button"
+                onClick={() => setHistoryScope('cabang')}
+                className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                  historyScope === 'cabang'
+                    ? 'bg-white text-[#0D1B1E] shadow-xs'
+                    : 'text-[#5D7277] hover:text-[#0D1B1E]'
+                }`}
+              >
+                Semua Cabang
+              </button>
+            </div>
+            <div className="inline-flex items-center gap-2">
+              <CalendarDays className="w-4 h-4 text-[#5D7277]" />
+              <input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                className="px-3 py-1.5 text-xs font-medium bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
           </div>
         </div>
 
-        {monthRecords.length === 0 ? (
+        {visibleHistory.length === 0 ? (
           <div className="p-10 text-center text-sm text-[#5D7277]">
             Belum ada catatan presensi untuk bulan {formatMonthIndo(selectedMonth)}.
           </div>
@@ -306,7 +405,7 @@ export function EmployeeAttendanceView() {
               <thead>
                 <tr className="border-b border-[#E2E8EA] text-xs font-medium text-[#5D7277] bg-[#F4F7F7]">
                   <th className="py-3 px-5">Tanggal</th>
-                  <th className="py-3 px-4">Cabang</th>
+                  <th className="py-3 px-4">Karyawan</th>
                   <th className="py-3 px-4">Masuk</th>
                   <th className="py-3 px-4">Pulang</th>
                   <th className="py-3 px-4">Durasi</th>
@@ -315,13 +414,13 @@ export function EmployeeAttendanceView() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EDF2F3] text-sm">
-                {monthRecords.map((rec) => (
+                {visibleHistory.map((rec) => (
                   <tr key={rec.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3 px-5 font-medium text-[#0D1B1E] whitespace-nowrap">
                       {formatDateIndo(rec.date)}
                     </td>
-                    <td className="py-3 px-4 text-xs text-[#5D7277] whitespace-nowrap">
-                      {rec.branchName}
+                    <td className="py-3 px-4 text-xs font-medium text-[#0D1B1E] whitespace-nowrap">
+                      {rec.employeeName}
                     </td>
                     <td className="py-3 px-4 font-mono tabular-nums text-[#0D1B1E]">
                       {rec.checkInTime}

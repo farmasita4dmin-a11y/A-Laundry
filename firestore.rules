@@ -292,10 +292,11 @@ service cloud.firestore {
           'status', 'notes', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'employeeUid', 'employeeName', 'employeeEmail', 'branchId', 'branchName',
+          'employeeKey', 'employeeUid', 'employeeName', 'employeeEmail', 'branchId', 'branchName',
           'date', 'month', 'checkInTime', 'checkOutTime', 'durationMinutes',
           'status', 'notes', 'createdAt', 'updatedAt'
         ]) &&
+        (!('employeeKey' in data) || isValidId(data.employeeKey)) &&
         isValidId(data.employeeUid) &&
         data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 100 &&
         isValidEmail(data.employeeEmail) &&
@@ -308,6 +309,25 @@ service cloud.firestore {
         data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 1440 &&
         data.status in ['hadir', 'selesai'] &&
         data.notes is string && data.notes.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBranchEmployee(data) {
+      return data.keys().hasAll([
+          'name', 'branchId', 'branchName', 'roleLabel', 'isActive',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'branchId', 'branchName', 'roleLabel', 'isActive',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        isValidId(data.branchId) &&
+        data.branchName is string && data.branchName.size() >= 2 && data.branchName.size() <= 100 &&
+        data.roleLabel is string && data.roleLabel.size() <= 60 &&
+        data.isActive is bool &&
+        isValidId(data.createdByUid) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -537,21 +557,24 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Employee Attendance (staff can read/create/check-out own records for assigned branch; owner reads/manages all)
+    // Employee Attendance (strictly branch-scoped for staff so shared branch devices support multiple selected names; owner reads/manages all)
     match /attendance/{attendanceId} {
       allow get: if isValidId(attendanceId) && (
         isOwner() ||
-        (isActiveMember() && resource == null && attendanceId.matches('^' + request.auth.uid + '_[0-9]{4}-[0-9]{2}-[0-9]{2}$')) ||
-        (isActiveMember() && existing().employeeUid == request.auth.uid)
+        (isActiveMember() && resource == null) ||
+        (isActiveMember() && canAccessBranch(existing().branchId))
       );
       allow list: if isOwner() || (
         isActiveMember() &&
-        resource.data.employeeUid == request.auth.uid
+        myBranchId().size() > 0 &&
+        resource.data.branchId == myBranchId()
       );
       allow create: if isValidId(attendanceId) &&
         isActiveMember() &&
         isValidAttendance(incoming()) &&
-        attendanceId == request.auth.uid + '_' + incoming().date &&
+        'employeeKey' in incoming() &&
+        isValidId(incoming().employeeKey) &&
+        attendanceId == incoming().employeeKey + '_' + incoming().date &&
         incoming().employeeUid == request.auth.uid &&
         incoming().employeeEmail == request.auth.token.email &&
         canAccessBranch(incoming().branchId) &&
@@ -563,6 +586,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time;
       allow update: if isValidId(attendanceId) &&
         isValidAttendance(incoming()) &&
+        (!('employeeKey' in existing()) || incoming().employeeKey == existing().employeeKey) &&
         incoming().employeeUid == existing().employeeUid &&
         incoming().employeeEmail == existing().employeeEmail &&
         incoming().branchId == existing().branchId &&
@@ -575,7 +599,7 @@ service cloud.firestore {
             'checkOutTime', 'durationMinutes', 'status', 'notes', 'updatedAt'
           ])) ||
           (isActiveMember() &&
-            existing().employeeUid == request.auth.uid &&
+            canAccessBranch(existing().branchId) &&
             existing().status == 'hadir' &&
             incoming().status == 'selesai' &&
             incoming().checkOutTime.size() == 5 &&
@@ -584,6 +608,33 @@ service cloud.firestore {
             ]))
         );
       allow delete: if isValidId(attendanceId) && isOwner();
+    }
+
+    // Branch Employees roster (owner manages names per branch; staff reads only their assigned branch roster)
+    match /branchEmployees/{employeeId} {
+      allow get: if isValidId(employeeId) && canAccessBranch(existing().branchId);
+      allow list: if isOwner() || (
+        isActiveMember() &&
+        myBranchId().size() > 0 &&
+        resource.data.branchId == myBranchId()
+      );
+      allow create: if isValidId(employeeId) &&
+        isOwner() &&
+        isValidBranchEmployee(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        exists(/databases/$(database)/documents/branches/$(incoming().branchId)) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(employeeId) &&
+        isOwner() &&
+        isValidBranchEmployee(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'branchId', 'branchName', 'roleLabel', 'isActive', 'updatedAt'
+        ]);
+      allow delete: if isValidId(employeeId) && isOwner();
     }
   }
 }
