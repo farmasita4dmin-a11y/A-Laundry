@@ -535,7 +535,10 @@ export function OverviewView({
                             {order.orderCode} · {order.totalQtyLabel}
                           </p>
                         </td>
-                        <td className="py-3 px-4 text-xs text-slate-600">{order.branchName}</td>
+                        <td className="py-3 px-4 text-xs">
+                          <p className="text-slate-700">{order.branchName}</p>
+                          <p className="text-[#5D7277] mt-0.5">Kasir: {order.createdByName}</p>
+                        </td>
                         <td className="py-3 px-4">
                           <StatusLabel status={order.status} />
                           <div className="mt-0.5">

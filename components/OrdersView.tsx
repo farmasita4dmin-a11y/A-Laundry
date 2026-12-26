@@ -66,7 +66,8 @@ export function OrdersView({
         o.orderCode.toLowerCase().includes(q) ||
         o.customerName.toLowerCase().includes(q) ||
         o.customerPhone.toLowerCase().includes(q) ||
-        o.branchName.toLowerCase().includes(q)
+        o.branchName.toLowerCase().includes(q) ||
+        o.createdByName.toLowerCase().includes(q)
       );
     });
   }, [orders, selectedBranchId, statusFilter, searchTerm]);
@@ -124,7 +125,7 @@ export function OrdersView({
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Cari kode nota, nama pelanggan, atau no. WhatsApp..."
+              placeholder="Cari kode nota, pelanggan, cabang, atau nama karyawan..."
               className="w-full pl-9 pr-3 py-2 text-sm bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg focus:outline-none focus:bg-white focus:border-[#0F766E]"
             />
           </div>
@@ -192,7 +193,7 @@ export function OrdersView({
                   <th className="py-3 px-5">Kode &amp; Tanggal</th>
                   <th className="py-3 px-4">Pelanggan</th>
                   <th className="py-3 px-4">Rincian</th>
-                  <th className="py-3 px-4">Cabang</th>
+                  <th className="py-3 px-4">Cabang &amp; Pencatat</th>
                   <th className="py-3 px-4">Status Pengerjaan</th>
                   <th className="py-3 px-4 text-right">Pembayaran</th>
                   <th className="py-3 px-5 text-right">Aksi</th>
@@ -222,7 +223,10 @@ export function OrdersView({
                           {order.items.map((i) => i.name).join(', ')}
                         </p>
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-600">{order.branchName}</td>
+                      <td className="py-3 px-4 text-xs">
+                        <p className="text-slate-700 font-medium">{order.branchName}</p>
+                        <p className="text-[#5D7277] mt-0.5">Kasir: {order.createdByName}</p>
+                      </td>
                       <td className="py-3 px-4">
                         <div className="space-y-1">
                           <select

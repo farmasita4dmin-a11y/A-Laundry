@@ -132,6 +132,7 @@ export function TrackingView({
                             <p className="tabular-nums">
                               {order.totalQtyLabel} · Est: {order.estimatedFinish}
                             </p>
+                            <p className="text-[#5D7277] truncate">Kasir: {order.createdByName}</p>
                           </div>
 
                           <div className="flex items-center justify-between pt-2 border-t border-[#EDF2F3]">

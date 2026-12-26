@@ -530,7 +530,12 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
       const orderCode = generateOrderCode(branch.code);
       const orderDate = getTodayDateStr();
       const orderMonth = getCurrentMonthStr();
-      const createdByName = (profile?.displayName || user?.displayName || 'Kasir').slice(0, 100);
+      const createdByName = (
+        (!isOwner && selectedEmployee?.name) ||
+        profile?.displayName ||
+        user?.displayName ||
+        'Kasir'
+      ).slice(0, 100);
 
       const orderRef = doc(collection(db, 'orders'));
       const trackingRef = doc(db, 'orderTracking', orderCode);
@@ -593,7 +598,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         handleFirestoreError(err, OperationType.WRITE, `orders/${orderRef.id}`);
       }
     },
-    [branches, customers, profile?.displayName, uid, user?.displayName]
+    [branches, customers, isOwner, selectedEmployee, profile?.displayName, uid, user?.displayName]
   );
 
   const updateOrderStatus = useCallback(

@@ -265,7 +265,7 @@ export const DEFAULT_WA_TEMPLATES = {
   waTemplateReady:
     'Halo Kak *{nama}*,\n\nCucian Anda di *{bisnis} — {cabang}* dengan kode nota *{kode}* telah *SELESAI* dan siap diambil.\n\nRingkasan: {ringkasan}\nTotal: *{total}*\nStatus bayar: {status_bayar}{sisa_info}\nJam operasional: {jam_buka}\n\nTerima kasih telah mempercayakan cucian Anda kepada kami!',
   waTemplateReceipt:
-    '*{bisnis} — {cabang}*\nNota Pesanan: *{kode}*\nTanggal: {tanggal}\nEstimasi Selesai: {estimasi}\n\nPelanggan: {nama}\nRincian:\n{rincian}\nTotal: *{total}*\nDibayar: {dibayar} ({metode})\nStatus Bayar: *{status_bayar}*{sisa_info}\nStatus Pengerjaan: {status}\n\nTerima kasih!',
+    '*{bisnis} — {cabang}*\nNota Pesanan: *{kode}*\nTanggal: {tanggal}\nEstimasi Selesai: {estimasi}\nKasir: {kasir}\n\nPelanggan: {nama}\nRincian:\n{rincian}\nTotal: *{total}*\nDibayar: {dibayar} ({metode})\nStatus Bayar: *{status_bayar}*{sisa_info}\nStatus Pengerjaan: {status}\n\nTerima kasih!',
 };
 
 export const DEFAULT_SERVICE_PRESETS: {
@@ -445,12 +445,14 @@ export function composeReceiptWaMessage(
     )
     .join('\n');
 
-  return template
+  const cashierName = order.createdByName || 'Kasir';
+  const rendered = template
     .replaceAll('{bisnis}', businessName)
     .replaceAll('{cabang}', order.branchName)
     .replaceAll('{kode}', order.orderCode)
     .replaceAll('{tanggal}', formatDateIndo(order.orderDate))
     .replaceAll('{estimasi}', order.estimatedFinish)
+    .replaceAll('{kasir}', cashierName)
     .replaceAll('{nama}', order.customerName)
     .replaceAll('{rincian}', itemsText)
     .replaceAll('{total}', formatRupiah(order.totalAmount))
@@ -459,6 +461,9 @@ export function composeReceiptWaMessage(
     .replaceAll('{status_bayar}', PAYMENT_STATUS_LABELS[order.paymentStatus])
     .replaceAll('{sisa_info}', sisaInfo)
     .replaceAll('{status}', ORDER_STATUS_MAP[order.status].label);
+
+  if (template.includes('{kasir}')) return rendered;
+  return `${rendered}\n\nDicatat oleh: ${cashierName}`;
 }
 
 export function buildWaUrl(phone: string, message: string): string {

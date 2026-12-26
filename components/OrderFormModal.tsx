@@ -13,6 +13,7 @@ import {
   type ServiceUnit,
 } from '@/lib/types';
 import { customerSchema, orderFormSchema } from '@/lib/validation';
+import { useAuth } from './AuthContext';
 import { useDashboardData } from './DashboardDataContext';
 import { useToast } from './ToastProvider';
 
@@ -37,16 +38,23 @@ function OrderFormDialog({
   onClose: () => void;
   onCreated: (order: LaundryOrder) => void;
 }) {
+  const { isOwner, profile, user } = useAuth();
   const {
     branches,
     customers,
     servicePrices,
     selectedBranchId,
     isBranchLocked,
+    branchEmployeeOptions,
+    selectedEmployee,
+    setSelectedEmployeeKey,
     createCustomer,
     createOrder,
   } = useDashboardData();
   const { showToast } = useToast();
+
+  const recorderName =
+    (!isOwner && selectedEmployee?.name) || profile?.displayName || user?.displayName || 'Kasir';
 
   const presets = useMemo(() => {
     const active = servicePrices.filter((s) => s.isActive);
@@ -244,7 +252,7 @@ function OrderFormDialog({
         ) : (
           <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 flex flex-col">
             <div className="p-6 space-y-6 flex-1">
-              {/* Branch & Customer */}
+              {/* Branch, Recorder & Customer */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-medium text-slate-700">Cabang</label>
@@ -263,6 +271,33 @@ function OrderFormDialog({
                 </div>
 
                 <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-slate-700">
+                    Karyawan Pencatat
+                  </label>
+                  {!isOwner && branchEmployeeOptions.length > 1 ? (
+                    <select
+                      value={selectedEmployee?.key || ''}
+                      onChange={(e) => setSelectedEmployeeKey(e.target.value)}
+                      className="w-full px-3 py-2.5 text-sm font-medium bg-teal-50/50 border border-teal-200 rounded-lg text-[#0D1B1E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
+                    >
+                      {branchEmployeeOptions.map((emp) => (
+                        <option key={emp.key} value={emp.key}>
+                          {emp.name}
+                          {emp.roleLabel ? ` · ${emp.roleLabel}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      readOnly
+                      value={recorderName}
+                      className="w-full px-3 py-2.5 text-sm font-medium bg-teal-50/50 border border-teal-200 rounded-lg text-[#0D1B1E] focus:outline-none"
+                    />
+                  )}
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
                   <div className="flex items-center justify-between">
                     <label className="block text-xs font-medium text-slate-700">Pelanggan</label>
                     <button

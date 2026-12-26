@@ -139,8 +139,8 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
                     <span className="font-medium">{ORDER_STATUS_MAP[order.status].label}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#5D7277]">Kasir</span>
-                    <span>{order.createdByName}</span>
+                    <span className="text-[#5D7277]">Karyawan / Kasir</span>
+                    <span className="font-medium text-right">{order.createdByName}</span>
                   </div>
                 </div>
 
