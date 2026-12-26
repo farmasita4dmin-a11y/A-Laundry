@@ -31,12 +31,14 @@ interface OrdersViewProps {
   onNewOrder: () => void;
   onOpenReceipt: (order: LaundryOrder) => void;
   onTriggerWaPrompt: (order: LaundryOrder) => void;
+  onRequestDeleteOrder?: (order: LaundryOrder) => void;
 }
 
 export function OrdersView({
   onNewOrder,
   onOpenReceipt,
   onTriggerWaPrompt,
+  onRequestDeleteOrder,
 }: OrdersViewProps) {
   const { isOwner } = useAuth();
   const {
@@ -44,7 +46,6 @@ export function OrdersView({
     selectedBranchId,
     updateOrderStatus,
     updateOrderPayment,
-    deleteOrder,
   } = useDashboardData();
   const { showToast } = useToast();
 
@@ -107,14 +108,9 @@ export function OrdersView({
     }
   };
 
-  const handleDelete = async (order: LaundryOrder) => {
-    if (!isOwner) return;
-    try {
-      await deleteOrder(order);
-      showToast(`Pesanan ${order.orderCode} dihapus.`);
-    } catch {
-      showToast('Gagal menghapus pesanan.', 'error');
-    }
+  const handleDelete = (order: LaundryOrder) => {
+    if (!isOwner || !onRequestDeleteOrder) return;
+    onRequestDeleteOrder(order);
   };
 
   return (
@@ -303,12 +299,12 @@ export function OrdersView({
                           >
                             <Printer className="w-4 h-4" />
                           </button>
-                          {isOwner && (
+                          {isOwner && onRequestDeleteOrder && (
                             <button
                               type="button"
                               onClick={() => handleDelete(order)}
                               className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
-                              title="Hapus pesanan"
+                              title="Hapus pesanan (khusus pemilik)"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>

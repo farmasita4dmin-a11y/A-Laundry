@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Shirt,
   ShieldCheck,
+  Trash2,
 } from 'lucide-react';
 import {
   formatRupiah,
@@ -32,6 +33,7 @@ interface OverviewViewProps {
   ) => void;
   onOpenReceipt: (order: LaundryOrder) => void;
   onTriggerWaPrompt: (order: LaundryOrder) => void;
+  onRequestDeleteOrder?: (order: LaundryOrder) => void;
 }
 
 export function OverviewView({
@@ -39,6 +41,7 @@ export function OverviewView({
   onNavigate,
   onOpenReceipt,
   onTriggerWaPrompt,
+  onRequestDeleteOrder,
 }: OverviewViewProps) {
   const { isOwner } = useAuth();
   const {
@@ -438,6 +441,16 @@ export function OverviewView({
                             >
                               <Printer className="w-4 h-4" />
                             </button>
+                            {isOwner && onRequestDeleteOrder && (
+                              <button
+                                type="button"
+                                onClick={() => onRequestDeleteOrder(order)}
+                                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
+                                title="Hapus pesanan (khusus pemilik)"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

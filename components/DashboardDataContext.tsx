@@ -544,16 +544,32 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
     }
   }, []);
 
-  const deleteOrder = useCallback(async (order: LaundryOrder) => {
-    const batch = writeBatch(db);
-    batch.delete(doc(db, 'orders', order.id));
-    batch.delete(doc(db, 'orderTracking', order.orderCode));
-    try {
-      await batch.commit();
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, `orders/${order.id}`);
-    }
-  }, []);
+  const deleteOrder = useCallback(
+    async (order: LaundryOrder) => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat menghapus pesanan.');
+      }
+      const batch = writeBatch(db);
+      batch.delete(doc(db, 'orders', order.id));
+      batch.delete(doc(db, 'orderTracking', order.orderCode));
+
+      const customer = customers.find((c) => c.id === order.customerId);
+      if (customer) {
+        batch.update(doc(db, 'customers', customer.id), {
+          totalOrders: Math.max(0, (customer.totalOrders || 0) - 1),
+          totalSpent: Math.max(0, (customer.totalSpent || 0) - (order.totalAmount || 0)),
+          updatedAt: serverTimestamp(),
+        });
+      }
+
+      try {
+        await batch.commit();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `orders/${order.id}`);
+      }
+    },
+    [customers, isOwner]
+  );
 
   const inviteTeamMember = useCallback(
     async (email: string, displayName: string, branchId: string) => {

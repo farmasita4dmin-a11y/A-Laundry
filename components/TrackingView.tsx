@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { ArrowRight, MessageCircle, Printer } from 'lucide-react';
+import { ArrowRight, MessageCircle, Printer, Trash2 } from 'lucide-react';
 import {
   formatRupiah,
   getNextStatus,
@@ -9,6 +9,7 @@ import {
   ORDER_STATUS_MAP,
   type LaundryOrder,
 } from '@/lib/types';
+import { useAuth } from './AuthContext';
 import { useDashboardData } from './DashboardDataContext';
 import { PaymentStatusLabel } from './StatusBadge';
 import { useToast } from './ToastProvider';
@@ -16,9 +17,15 @@ import { useToast } from './ToastProvider';
 interface TrackingViewProps {
   onOpenReceipt: (order: LaundryOrder) => void;
   onTriggerWaPrompt: (order: LaundryOrder) => void;
+  onRequestDeleteOrder?: (order: LaundryOrder) => void;
 }
 
-export function TrackingView({ onOpenReceipt, onTriggerWaPrompt }: TrackingViewProps) {
+export function TrackingView({
+  onOpenReceipt,
+  onTriggerWaPrompt,
+  onRequestDeleteOrder,
+}: TrackingViewProps) {
+  const { isOwner } = useAuth();
   const { orders, selectedBranchId, updateOrderStatus } = useDashboardData();
   const { showToast } = useToast();
 
@@ -98,14 +105,26 @@ export function TrackingView({ onOpenReceipt, onTriggerWaPrompt }: TrackingViewP
                                 {order.customerName}
                               </p>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => onOpenReceipt(order)}
-                              className="p-1 text-slate-400 hover:text-slate-800 rounded shrink-0"
-                              title="Cetak nota"
-                            >
-                              <Printer className="w-3.5 h-3.5" />
-                            </button>
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => onOpenReceipt(order)}
+                                className="p-1 text-slate-400 hover:text-slate-800 rounded"
+                                title="Cetak nota"
+                              >
+                                <Printer className="w-3.5 h-3.5" />
+                              </button>
+                              {isOwner && onRequestDeleteOrder && (
+                                <button
+                                  type="button"
+                                  onClick={() => onRequestDeleteOrder(order)}
+                                  className="p-1 text-slate-400 hover:text-red-600 rounded"
+                                  title="Hapus pesanan (khusus pemilik)"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
                           </div>
 
                           <div className="text-xs text-slate-600 space-y-0.5">

@@ -29,6 +29,7 @@ import { UsersView } from './UsersView';
 import { OrderFormModal } from './OrderFormModal';
 import { ReceiptModal } from './ReceiptModal';
 import { WhatsAppPromptModal } from './WhatsAppPromptModal';
+import { DeleteOrderModal } from './DeleteOrderModal';
 import { PWAInstallButton } from './PWAInstallButton';
 import { useToast } from './ToastProvider';
 
@@ -87,6 +88,7 @@ export function WorkspaceShell() {
     needsBranchAssignment,
     setSelectedBranchId,
     markOrderWaNotified,
+    deleteOrder,
   } = useDashboardData();
   const { showToast } = useToast();
 
@@ -95,6 +97,7 @@ export function WorkspaceShell() {
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [receiptOrder, setReceiptOrder] = useState<LaundryOrder | null>(null);
   const [waOrder, setWaOrder] = useState<LaundryOrder | null>(null);
+  const [orderToDelete, setOrderToDelete] = useState<LaundryOrder | null>(null);
 
   const visibleNavItems = useMemo(
     () => NAV_ITEMS.filter((item) => !item.ownerOnly || isOwner),
@@ -136,6 +139,16 @@ export function WorkspaceShell() {
       showToast('Notifikasi WhatsApp ditandai sudah dikirim.');
     } catch {
       showToast('Gagal menandai status notifikasi.', 'error');
+    }
+  };
+
+  const handleConfirmDeleteOrder = async (order: LaundryOrder) => {
+    if (!isOwner) return;
+    try {
+      await deleteOrder(order);
+      showToast(`Pesanan ${order.orderCode} berhasil dihapus.`);
+    } catch {
+      showToast('Gagal menghapus pesanan.', 'error');
     }
   };
 
@@ -355,6 +368,7 @@ export function WorkspaceShell() {
                     onNavigate={(tab) => setActiveTab(tab)}
                     onOpenReceipt={(order) => setReceiptOrder(order)}
                     onTriggerWaPrompt={handleTriggerWaPrompt}
+                    onRequestDeleteOrder={isOwner ? (order) => setOrderToDelete(order) : undefined}
                   />
                 )}
                 {effectiveTab === 'pesanan' && (
@@ -362,12 +376,14 @@ export function WorkspaceShell() {
                     onNewOrder={() => setOrderModalOpen(true)}
                     onOpenReceipt={(order) => setReceiptOrder(order)}
                     onTriggerWaPrompt={handleTriggerWaPrompt}
+                    onRequestDeleteOrder={isOwner ? (order) => setOrderToDelete(order) : undefined}
                   />
                 )}
                 {effectiveTab === 'pelacakan' && (
                   <TrackingView
                     onOpenReceipt={(order) => setReceiptOrder(order)}
                     onTriggerWaPrompt={handleTriggerWaPrompt}
+                    onRequestDeleteOrder={isOwner ? (order) => setOrderToDelete(order) : undefined}
                   />
                 )}
                 {effectiveTab === 'pelanggan' && <CustomersView />}
@@ -401,6 +417,14 @@ export function WorkspaceShell() {
         onMarkSent={handleMarkWaSent}
         onClose={() => setWaOrder(null)}
       />
+
+      {isOwner && (
+        <DeleteOrderModal
+          order={orderToDelete}
+          onConfirm={handleConfirmDeleteOrder}
+          onClose={() => setOrderToDelete(null)}
+        />
+      )}
     </div>
   );
 }
