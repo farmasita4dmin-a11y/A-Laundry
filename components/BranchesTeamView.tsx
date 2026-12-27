@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import {
   Plus,
   Pencil,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  BRAND_LOGO_PATH,
   DEFAULT_WA_TEMPLATES,
   formatRupiah,
   type Branch,
@@ -276,16 +278,28 @@ export function BranchesTeamView() {
       {subTab === 'cabang' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold text-[#0D1B1E]">
-                Kelola Cabang A Laundry
-              </h2>
-              <p className="text-[11px] font-medium tracking-wide text-[#0F766E]">
-                more than just clean
-              </p>
-              <p className="text-xs text-[#5D7277] mt-0.5">
-                Setiap cabang baru otomatis tersinkronisasi real-time dengan seluruh dashboard.
-              </p>
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-white border border-[#E2E8EA] p-0.5 flex items-center justify-center shrink-0">
+                <Image
+                  src={BRAND_LOGO_PATH}
+                  alt="Logo A Laundry"
+                  width={40}
+                  height={36}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-[#0D1B1E]">
+                  Kelola Cabang A Laundry
+                </h2>
+                <p className="text-[11px] font-medium tracking-wide text-[#0F766E]">
+                  more than just clean
+                </p>
+                <p className="text-xs text-[#5D7277] mt-0.5">
+                  Setiap cabang baru otomatis tersinkronisasi real-time dengan seluruh dashboard.
+                </p>
+              </div>
             </div>
             <button
               type="button"
@@ -604,22 +618,34 @@ export function BranchesTeamView() {
           onSubmit={handleSaveSettings}
           className="bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-5 max-w-2xl"
         >
-          <div>
-            <h2 className="text-base font-semibold text-[#0D1B1E]">
-              Pengaturan Notifikasi WhatsApp Otomatis
-            </h2>
-            <p className="text-xs text-[#5D7277] mt-0.5">
-              Variabel yang tersedia: <code className="font-mono">{'{nama}'}</code>,{' '}
-              <code className="font-mono">{'{bisnis}'}</code>,{' '}
-              <code className="font-mono">{'{cabang}'}</code>,{' '}
-              <code className="font-mono">{'{kode}'}</code>,{' '}
-              <code className="font-mono">{'{ringkasan}'}</code>,{' '}
-              <code className="font-mono">{'{total}'}</code>,{' '}
-              <code className="font-mono">{'{status_bayar}'}</code>,{' '}
-              <code className="font-mono">{'{sisa_info}'}</code>,{' '}
-              <code className="font-mono">{'{jam_buka}'}</code>,{' '}
-              <code className="font-mono">{'{tagline}'}</code>
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-white border border-[#E2E8EA] p-0.5 flex items-center justify-center shrink-0">
+              <Image
+                src={BRAND_LOGO_PATH}
+                alt="Logo A Laundry"
+                width={40}
+                height={36}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-[#0D1B1E]">
+                Pengaturan Notifikasi WhatsApp Otomatis
+              </h2>
+              <p className="text-xs text-[#5D7277] mt-0.5">
+                Variabel yang tersedia: <code className="font-mono">{'{nama}'}</code>,{' '}
+                <code className="font-mono">{'{bisnis}'}</code>,{' '}
+                <code className="font-mono">{'{cabang}'}</code>,{' '}
+                <code className="font-mono">{'{kode}'}</code>,{' '}
+                <code className="font-mono">{'{ringkasan}'}</code>,{' '}
+                <code className="font-mono">{'{total}'}</code>,{' '}
+                <code className="font-mono">{'{status_bayar}'}</code>,{' '}
+                <code className="font-mono">{'{sisa_info}'}</code>,{' '}
+                <code className="font-mono">{'{jam_buka}'}</code>,{' '}
+                <code className="font-mono">{'{tagline}'}</code>
+              </p>
+            </div>
           </div>
 
           <div className="space-y-1.5">

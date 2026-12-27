@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Image from 'next/image';
 import {
   LayoutDashboard,
   ClipboardList,
@@ -10,14 +11,13 @@ import {
   Building2,
   Plus,
   LogOut,
-  Shirt,
   Menu,
   X,
   ShieldCheck,
   CalendarCheck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { LaundryOrder } from '@/lib/types';
+import { BRAND_LOGO_PATH, type LaundryOrder } from '@/lib/types';
 import { useAuth } from './AuthContext';
 import { useDashboardData } from './DashboardDataContext';
 import { OverviewView } from './OverviewView';
@@ -171,8 +171,16 @@ export function WorkspaceShell() {
       {/* Brand */}
       <div className="px-5 h-16 flex items-center justify-between border-b border-white/10 shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#0D9488] flex items-center justify-center shrink-0 shadow-sm">
-            <Shirt className="w-4 h-4 text-white" />
+          <div className="w-10 h-10 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 shadow-sm">
+            <Image
+              src={BRAND_LOGO_PATH}
+              alt="Logo A Laundry"
+              width={36}
+              height={33}
+              priority
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain"
+            />
           </div>
           <div className="min-w-0 leading-tight">
             <p className="text-base font-bold tracking-tight text-white truncate whitespace-nowrap">

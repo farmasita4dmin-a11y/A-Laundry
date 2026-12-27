@@ -9,7 +9,6 @@ import {
   Printer,
   Building2,
   CheckCircle2,
-  Shirt,
   ShieldCheck,
   Trash2,
   Clock,
@@ -17,6 +16,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import {
+  BRAND_LOGO_PATH,
   formatDurationLabel,
   formatRupiah,
   getCurrentMonthStr,
@@ -243,19 +243,39 @@ export function OverviewView({
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-[#0F766E] to-slate-900 flex items-center justify-center">
-              <Shirt className="w-16 h-16 text-white/30" />
+              <Image
+                src={BRAND_LOGO_PATH}
+                alt="A Laundry"
+                width={180}
+                height={164}
+                referrerPolicy="no-referrer"
+                className="w-44 h-auto object-contain opacity-30"
+              />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/30 to-transparent" />
-          <div className="absolute bottom-6 left-6 right-6 text-white">
-            <h2 className="text-2xl font-semibold tracking-tight">Selamat Datang di A Laundry</h2>
-            <p className="text-xs font-medium tracking-wide text-[#99F6E4] mt-0.5">
-              more than just clean
-            </p>
-            <p className="text-sm text-slate-200 mt-1 max-w-xl">
-              Mulai kelola pesanan, pelacakan cucian real-time, nota WhatsApp, dan banyak cabang
-              dari satu dashboard yang rapi.
-            </p>
+          <div className="absolute bottom-6 left-6 right-6 text-white flex items-end gap-4">
+            <div className="hidden sm:flex w-16 h-16 rounded-2xl bg-white p-1.5 items-center justify-center shadow-lg shrink-0">
+              <Image
+                src={BRAND_LOGO_PATH}
+                alt="Logo A Laundry"
+                width={56}
+                height={51}
+                priority
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight">Selamat Datang di A Laundry</h2>
+              <p className="text-xs font-medium tracking-wide text-[#99F6E4] mt-0.5">
+                more than just clean
+              </p>
+              <p className="text-sm text-slate-200 mt-1 max-w-xl">
+                Mulai kelola pesanan, pelacakan cucian real-time, nota WhatsApp, dan banyak cabang
+                dari satu dashboard yang rapi.
+              </p>
+            </div>
           </div>
         </div>
         <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

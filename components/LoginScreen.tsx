@@ -3,10 +3,15 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { doc, getDoc } from 'firebase/firestore';
-import { ArrowRight, Search, Shirt, CheckCircle2, Clock, LogIn } from 'lucide-react';
+import { ArrowRight, Search, CheckCircle2, Clock, LogIn } from 'lucide-react';
 import { motion } from 'motion/react';
 import { db, FIREBASE_PROJECT_ID } from '@/lib/firebase';
-import { ORDER_STATUS_LIST, ORDER_STATUS_MAP, type OrderTracking } from '@/lib/types';
+import {
+  BRAND_LOGO_PATH,
+  ORDER_STATUS_LIST,
+  ORDER_STATUS_MAP,
+  type OrderTracking,
+} from '@/lib/types';
 import { useAuth } from './AuthContext';
 import { StatusLabel } from './StatusBadge';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -65,14 +70,29 @@ export function LoginScreen() {
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-[#0F1F22] via-[#0F4C4A] to-[#0F766E] flex items-center justify-center">
-            <Shirt className="w-24 h-24 text-white/20" />
+            <Image
+              src={BRAND_LOGO_PATH}
+              alt="A Laundry"
+              width={260}
+              height={236}
+              referrerPolicy="no-referrer"
+              className="w-64 h-auto object-contain opacity-25"
+            />
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#091416]/90 via-[#0F2427]/45 to-[#091416]/25" />
         <div className="relative z-10 h-full flex flex-col justify-between p-10 xl:p-14 text-white">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#0D9488] flex items-center justify-center shadow-sm">
-              <Shirt className="w-5 h-5 text-white" />
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0">
+              <Image
+                src={BRAND_LOGO_PATH}
+                alt="Logo A Laundry"
+                width={44}
+                height={40}
+                priority
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="leading-tight">
               <span className="block text-xl font-semibold tracking-tight whitespace-nowrap">
@@ -104,9 +124,17 @@ export function LoginScreen() {
           className="w-full max-w-md mx-auto space-y-8"
         >
           {/* Mobile Brand */}
-          <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="w-9 h-9 rounded-lg bg-[#0F766E] flex items-center justify-center">
-              <Shirt className="w-5 h-5 text-white" />
+          <div className="flex items-center gap-3 lg:hidden">
+            <div className="w-12 h-12 rounded-xl bg-white border border-[#E2E8EA] p-1 flex items-center justify-center shadow-sm shrink-0">
+              <Image
+                src={BRAND_LOGO_PATH}
+                alt="Logo A Laundry"
+                width={44}
+                height={40}
+                priority
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="leading-tight">
               <span className="block text-xl font-semibold tracking-tight text-[#0D1B1E]">

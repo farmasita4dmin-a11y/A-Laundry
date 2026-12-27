@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import {
   Download,
   ExternalLink,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { BRAND_LOGO_PATH } from '@/lib/types';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { useToast } from './ToastProvider';
 
@@ -86,8 +88,15 @@ export function PWAInstallButton() {
             >
               <div className="px-5 py-4 border-b border-[#E2E8EA] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-[#0F766E] flex items-center justify-center shrink-0">
-                    <Download className="w-4 h-4" />
+                  <div className="w-11 h-11 rounded-xl bg-white border border-[#E2E8EA] p-1 flex items-center justify-center shrink-0">
+                    <Image
+                      src={BRAND_LOGO_PATH}
+                      alt="Logo A Laundry"
+                      width={38}
+                      height={35}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain"
+                    />
                   </div>
                   <div className="leading-tight">
                     <h2

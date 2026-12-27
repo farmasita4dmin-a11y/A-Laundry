@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { MessageCircle, X, Copy, Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  BRAND_LOGO_PATH,
   buildWaUrl,
   composeReadyWaMessage,
   type AppSetting,
@@ -87,14 +89,26 @@ function WhatsAppPromptDialog({
         className="w-full max-w-lg bg-white border border-[#E2E8EA] rounded-xl overflow-hidden"
       >
         <div className="flex items-start justify-between px-5 py-4 border-b border-[#E2E8EA]">
-          <div>
-            <h2 className="text-base font-semibold text-[#0D1B1E]">
-              Kirim Notifikasi Cucian Selesai
-            </h2>
-            <p className="text-xs text-[#5D7277] mt-0.5">
-              {order.customerName} · <span className="tabular-nums">{order.customerPhone}</span> ·{' '}
-              <span className="font-mono tabular-nums">{order.orderCode}</span>
-            </p>
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8EA] p-0.5 flex items-center justify-center shrink-0">
+              <Image
+                src={BRAND_LOGO_PATH}
+                alt="Logo A Laundry"
+                width={36}
+                height={33}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-[#0D1B1E]">
+                Kirim Notifikasi Cucian Selesai
+              </h2>
+              <p className="text-xs text-[#5D7277] mt-0.5">
+                {order.customerName} · <span className="tabular-nums">{order.customerPhone}</span> ·{' '}
+                <span className="font-mono tabular-nums">{order.orderCode}</span>
+              </p>
+            </div>
           </div>
           <button
             type="button"

@@ -32,7 +32,8 @@ export const metadata: Metadata = {
     title: 'A Laundry',
   },
   icons: {
-    icon: '/icon.svg',
+    icon: '/pwa-192x192.png',
+    shortcut: '/pwa-192x192.png',
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
@@ -40,12 +41,14 @@ export const metadata: Metadata = {
     description:
       'Aplikasi manajemen pesanan laundry multi-cabang dengan pelacakan status pakaian real-time, laporan keuangan, nota siap cetak, dan notifikasi WhatsApp.',
     type: 'website',
+    images: ['/pwa-512x512.png'],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'A Laundry — more than just clean | Manajemen Pesanan & Multi-Cabang',
     description:
       'Aplikasi manajemen pesanan laundry multi-cabang dengan pelacakan status pakaian real-time, laporan keuangan, nota siap cetak, dan notifikasi WhatsApp.',
+    images: ['/pwa-512x512.png'],
   },
 };
 

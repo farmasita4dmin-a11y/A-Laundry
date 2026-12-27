@@ -48,6 +48,12 @@
     color: #000000;
     box-shadow: none;
     border: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #printable-receipt img {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .no-print {
     display: none !important;

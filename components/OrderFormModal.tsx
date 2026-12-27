@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Image from 'next/image';
 import { X, Plus, Trash2, UserPlus } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  BRAND_LOGO_PATH,
   DEFAULT_SERVICE_PRESETS,
   formatRupiah,
   PAYMENT_METHOD_LABELS,
@@ -220,11 +222,23 @@ function OrderFormDialog({
         className="w-full max-w-2xl bg-white border border-[#E2E8EA] rounded-xl overflow-hidden flex flex-col max-h-[92vh]"
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8EA]">
-          <div>
-            <h2 className="text-base font-semibold text-[#0D1B1E]">Buat Pesanan Baru</h2>
-            <p className="text-xs text-[#5D7277]">
-              Pesanan langsung tersinkronisasi real-time ke seluruh cabang.
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8EA] p-0.5 flex items-center justify-center shrink-0">
+              <Image
+                src={BRAND_LOGO_PATH}
+                alt="Logo A Laundry"
+                width={36}
+                height={33}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-[#0D1B1E]">Buat Pesanan Baru</h2>
+              <p className="text-xs text-[#5D7277]">
+                Pesanan langsung tersinkronisasi real-time ke seluruh cabang.
+              </p>
+            </div>
           </div>
           <button
             type="button"

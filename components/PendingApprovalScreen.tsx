@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Clock, LogOut, RefreshCw, Shirt } from 'lucide-react';
+import Image from 'next/image';
+import { Clock, LogOut, RefreshCw } from 'lucide-react';
 import { OWNER_EMAIL } from '@/lib/firebase';
+import { BRAND_LOGO_PATH } from '@/lib/types';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastProvider';
 
@@ -27,8 +29,16 @@ export function PendingApprovalScreen() {
     <div className="min-h-screen bg-[#F4F7F7] flex items-center justify-center p-6">
       <div className="max-w-md w-full bg-white border border-[#E2E8EA] rounded-xl p-8 space-y-6">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-[#0F766E] flex items-center justify-center">
-            <Shirt className="w-5 h-5 text-white" />
+          <div className="w-12 h-12 rounded-xl bg-white border border-[#E2E8EA] p-1 flex items-center justify-center shadow-sm shrink-0">
+            <Image
+              src={BRAND_LOGO_PATH}
+              alt="Logo A Laundry"
+              width={44}
+              height={40}
+              priority
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain"
+            />
           </div>
           <div className="leading-tight">
             <span className="block text-lg font-semibold tracking-tight text-[#0D1B1E]">

@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Image from 'next/image';
 import { X, Printer, MessageCircle, Copy, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
+  BRAND_LOGO_PATH,
   BRAND_TAGLINE,
   buildWaUrl,
   composeReceiptWaMessage,
@@ -73,9 +75,22 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8EA] no-print">
-              <div>
-                <h2 className="text-base font-semibold text-[#0D1B1E]">Nota / Kwitansi</h2>
-                <p className="text-xs text-[#5D7277] font-mono tabular-nums">{order.orderCode}</p>
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-white border border-[#E2E8EA] p-0.5 flex items-center justify-center shrink-0">
+                  <Image
+                    src={BRAND_LOGO_PATH}
+                    alt="Logo A Laundry"
+                    width={32}
+                    height={29}
+                    priority
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-[#0D1B1E]">Nota / Kwitansi</h2>
+                  <p className="text-xs text-[#5D7277] font-mono tabular-nums">{order.orderCode}</p>
+                </div>
               </div>
               <button
                 type="button"
@@ -95,6 +110,17 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
               >
                 {/* Brand & Branch */}
                 <div className="text-center border-b border-dashed border-slate-300 pb-4 space-y-1">
+                  <div className="flex justify-center mb-1.5">
+                    <Image
+                      src={BRAND_LOGO_PATH}
+                      alt={businessName}
+                      width={96}
+                      height={88}
+                      priority
+                      referrerPolicy="no-referrer"
+                      className="w-24 h-auto object-contain"
+                    />
+                  </div>
                   <h3 className="text-lg font-bold tracking-tight text-[#0D1B1E]">
                     {businessName}
                   </h3>
