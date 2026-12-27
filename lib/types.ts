@@ -259,7 +259,7 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   transfer: 'Transfer Bank',
 };
 
-export const BRAND_LOGO_PATH = '/assets/aistudio/Glossy_Kawaii_Laundry_Mascot_Logo_157aed9a.png';
+export const BRAND_LOGO_PATH = '/assets/aistudio/Winking_Laundry_Hanger_Mascot_94726584.png';
 export const BRAND_TAGLINE = 'more than just clean';
 
 export const DEFAULT_WA_TEMPLATES = {
