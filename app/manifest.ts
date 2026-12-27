@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'A Laundry',
+    name: 'A Laundry — more than just clean',
     short_name: 'A Laundry',
     description:
       'Aplikasi manajemen laundry multi-cabang dengan pelacakan status pakaian real-time, notifikasi WhatsApp, nota cetak, dan laporan keuangan.',

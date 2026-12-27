@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { X, Printer, MessageCircle, Copy, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
+  BRAND_TAGLINE,
   buildWaUrl,
   composeReceiptWaMessage,
   formatDateIndo,
@@ -97,6 +98,9 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
                   <h3 className="text-lg font-bold tracking-tight text-[#0D1B1E]">
                     {businessName}
                   </h3>
+                  <p className="text-[11px] italic font-medium text-[#0F766E] tracking-wide">
+                    {BRAND_TAGLINE}
+                  </p>
                   <p className="text-xs font-medium text-slate-700">{order.branchName}</p>
                   {branch?.address && (
                     <p className="text-[11px] text-[#5D7277] leading-snug">{branch.address}</p>
@@ -192,7 +196,8 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
 
                 <div className="pt-3 border-t border-dashed border-slate-300 text-center space-y-1">
                   <p className="text-[11px] text-slate-600">
-                    Terima kasih telah memilih {businessName}.
+                    Terima kasih telah memilih {businessName} —{' '}
+                    <span className="italic text-[#0F766E] font-medium">{BRAND_TAGLINE}</span>.
                   </p>
                   <p className="text-[10px] text-slate-400">
                     Simpan kode nota ini untuk melacak status cucian Anda.

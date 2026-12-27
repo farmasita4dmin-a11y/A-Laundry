@@ -215,7 +215,7 @@ export function CustomersView() {
                           <a
                             href={buildWaUrl(
                               c.phone,
-                              `Halo Kak ${c.name}, terima kasih telah menjadi pelanggan setia A Laundry.`
+                              `Halo Kak ${c.name}, terima kasih telah menjadi pelanggan setia A Laundry — more than just clean.`
                             )}
                             target="_blank"
                             rel="noopener noreferrer"

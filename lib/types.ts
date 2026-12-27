@@ -259,13 +259,15 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   transfer: 'Transfer Bank',
 };
 
+export const BRAND_TAGLINE = 'more than just clean';
+
 export const DEFAULT_WA_TEMPLATES = {
   businessName: 'A Laundry',
   autoPromptWa: true,
   waTemplateReady:
-    'Halo Kak *{nama}*,\n\nCucian Anda di *{bisnis} — {cabang}* dengan kode nota *{kode}* telah *SELESAI* dan siap diambil.\n\nRingkasan: {ringkasan}\nTotal: *{total}*\nStatus bayar: {status_bayar}{sisa_info}\nJam operasional: {jam_buka}\n\nTerima kasih telah mempercayakan cucian Anda kepada kami!',
+    'Halo Kak *{nama}*,\n\nCucian Anda di *{bisnis}* (_{tagline}_) — *{cabang}* dengan kode nota *{kode}* telah *SELESAI* dan siap diambil.\n\nRingkasan: {ringkasan}\nTotal: *{total}*\nStatus bayar: {status_bayar}{sisa_info}\nJam operasional: {jam_buka}\n\nTerima kasih telah mempercayakan cucian Anda kepada kami!',
   waTemplateReceipt:
-    '*{bisnis} — {cabang}*\nNota Pesanan: *{kode}*\nTanggal: {tanggal}\nEstimasi Selesai: {estimasi}\nKasir: {kasir}\n\nPelanggan: {nama}\nRincian:\n{rincian}\nTotal: *{total}*\nDibayar: {dibayar} ({metode})\nStatus Bayar: *{status_bayar}*{sisa_info}\nStatus Pengerjaan: {status}\n\nTerima kasih!',
+    '*{bisnis}*\n_{tagline}_\nCabang: {cabang}\nNota Pesanan: *{kode}*\nTanggal: {tanggal}\nEstimasi Selesai: {estimasi}\nKasir: {kasir}\n\nPelanggan: {nama}\nRincian:\n{rincian}\nTotal: *{total}*\nDibayar: {dibayar} ({metode})\nStatus Bayar: *{status_bayar}*{sisa_info}\nStatus Pengerjaan: {status}\n\nTerima kasih!',
 };
 
 export const DEFAULT_SERVICE_PRESETS: {
@@ -416,9 +418,10 @@ export function composeReadyWaMessage(
   const remaining = Math.max(0, order.totalAmount - order.paidAmount);
   const sisaInfo = remaining > 0 ? `\nSisa tagihan: *${formatRupiah(remaining)}*` : '';
 
-  return template
+  const rendered = template
     .replaceAll('{nama}', order.customerName)
     .replaceAll('{bisnis}', businessName)
+    .replaceAll('{tagline}', BRAND_TAGLINE)
     .replaceAll('{cabang}', order.branchName)
     .replaceAll('{kode}', order.orderCode)
     .replaceAll('{ringkasan}', order.totalQtyLabel)
@@ -426,6 +429,9 @@ export function composeReadyWaMessage(
     .replaceAll('{status_bayar}', PAYMENT_STATUS_LABELS[order.paymentStatus])
     .replaceAll('{sisa_info}', sisaInfo)
     .replaceAll('{jam_buka}', branch?.openHours || '08:00 - 21:00');
+
+  if (rendered.toLowerCase().includes(BRAND_TAGLINE)) return rendered;
+  return `${rendered}\n\n_${businessName} — ${BRAND_TAGLINE}_`;
 }
 
 export function composeReceiptWaMessage(
@@ -446,8 +452,9 @@ export function composeReceiptWaMessage(
     .join('\n');
 
   const cashierName = order.createdByName || 'Kasir';
-  const rendered = template
+  let rendered = template
     .replaceAll('{bisnis}', businessName)
+    .replaceAll('{tagline}', BRAND_TAGLINE)
     .replaceAll('{cabang}', order.branchName)
     .replaceAll('{kode}', order.orderCode)
     .replaceAll('{tanggal}', formatDateIndo(order.orderDate))
@@ -462,8 +469,11 @@ export function composeReceiptWaMessage(
     .replaceAll('{sisa_info}', sisaInfo)
     .replaceAll('{status}', ORDER_STATUS_MAP[order.status].label);
 
-  if (template.includes('{kasir}')) return rendered;
-  return `${rendered}\n\nDicatat oleh: ${cashierName}`;
+  if (!template.includes('{kasir}')) {
+    rendered = `${rendered}\n\nDicatat oleh: ${cashierName}`;
+  }
+  if (rendered.toLowerCase().includes(BRAND_TAGLINE)) return rendered;
+  return `${rendered}\n_${businessName} — ${BRAND_TAGLINE}_`;
 }
 
 export function buildWaUrl(phone: string, message: string): string {

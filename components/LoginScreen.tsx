@@ -74,7 +74,14 @@ export function LoginScreen() {
             <div className="w-9 h-9 rounded-lg bg-[#0D9488] flex items-center justify-center shadow-sm">
               <Shirt className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-semibold tracking-tight whitespace-nowrap">A Laundry</span>
+            <div className="leading-tight">
+              <span className="block text-xl font-semibold tracking-tight whitespace-nowrap">
+                A Laundry
+              </span>
+              <span className="block text-[11px] font-medium tracking-wide text-[#99F6E4]">
+                more than just clean
+              </span>
+            </div>
           </div>
 
           <div className="max-w-lg">
@@ -101,7 +108,14 @@ export function LoginScreen() {
             <div className="w-9 h-9 rounded-lg bg-[#0F766E] flex items-center justify-center">
               <Shirt className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-semibold tracking-tight text-[#0D1B1E]">A Laundry</span>
+            <div className="leading-tight">
+              <span className="block text-xl font-semibold tracking-tight text-[#0D1B1E]">
+                A Laundry
+              </span>
+              <span className="block text-[11px] font-medium tracking-wide text-[#0F766E]">
+                more than just clean
+              </span>
+            </div>
           </div>
 
           <div className="bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4">

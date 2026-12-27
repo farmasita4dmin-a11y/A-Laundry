@@ -42,7 +42,7 @@ export function PWAInstallButton() {
     if (isInstallable) {
       const accepted = await install();
       if (accepted) {
-        showToast('A Laundry berhasil diinstal ke perangkat Anda.');
+        showToast('A Laundry — more than just clean berhasil diinstal ke perangkat Anda.');
       }
       return;
     }
@@ -55,7 +55,7 @@ export function PWAInstallButton() {
         type="button"
         onClick={handleClick}
         className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-800 bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
-        title="Instal aplikasi A Laundry"
+        title="Instal aplikasi A Laundry — more than just clean"
       >
         <Download className="w-4 h-4 text-[#0F766E] shrink-0" />
         <span className="hidden sm:inline">Instal Aplikasi</span>
@@ -89,12 +89,17 @@ export function PWAInstallButton() {
                   <div className="w-8 h-8 rounded-lg bg-teal-50 text-[#0F766E] flex items-center justify-center shrink-0">
                     <Download className="w-4 h-4" />
                   </div>
-                  <h2
-                    id="pwa-install-title"
-                    className="text-base font-semibold text-[#0D1B1E]"
-                  >
-                    Instal A Laundry
-                  </h2>
+                  <div className="leading-tight">
+                    <h2
+                      id="pwa-install-title"
+                      className="text-base font-semibold text-[#0D1B1E]"
+                    >
+                      Instal A Laundry
+                    </h2>
+                    <p className="text-[11px] font-medium tracking-wide text-[#0F766E]">
+                      more than just clean
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -108,8 +113,8 @@ export function PWAInstallButton() {
 
               <div className="p-5 space-y-4 text-sm text-slate-600">
                 <p className="leading-relaxed">
-                  Pasang A Laundry di layar utama atau desktop agar dapat dibuka lebih cepat
-                  layaknya aplikasi bawaan.
+                  Pasang A Laundry (more than just clean) di layar utama atau desktop agar dapat
+                  dibuka lebih cepat layaknya aplikasi bawaan.
                 </p>
 
                 {isInIframe && (

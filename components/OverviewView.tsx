@@ -206,7 +206,7 @@ export function OverviewView({
     setSeeding(true);
     try {
       await seedInitialData();
-      showToast('Data awal A Laundry (2 cabang & contoh pesanan) berhasil dibuat.');
+      showToast('Data awal A Laundry — more than just clean (2 cabang & contoh pesanan) berhasil dibuat.');
     } catch {
       showToast('Gagal membuat data contoh.', 'error');
     } finally {
@@ -249,6 +249,9 @@ export function OverviewView({
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/30 to-transparent" />
           <div className="absolute bottom-6 left-6 right-6 text-white">
             <h2 className="text-2xl font-semibold tracking-tight">Selamat Datang di A Laundry</h2>
+            <p className="text-xs font-medium tracking-wide text-[#99F6E4] mt-0.5">
+              more than just clean
+            </p>
             <p className="text-sm text-slate-200 mt-1 max-w-xl">
               Mulai kelola pesanan, pelacakan cucian real-time, nota WhatsApp, dan banyak cabang
               dari satu dashboard yang rapi.
@@ -263,7 +266,7 @@ export function OverviewView({
             <p className="text-sm text-slate-600">
               {isOwner
                 ? 'Tambahkan cabang secara manual, atau isi contoh awal (2 cabang, layanan, dan 2 pesanan) agar langsung bisa mencoba seluruh fitur.'
-                : 'Hubungi pemilik A Laundry untuk menambahkan cabang sebelum mulai mencatat pesanan.'}
+                : 'Hubungi pemilik A Laundry (more than just clean) untuk menambahkan cabang sebelum mulai mencatat pesanan.'}
             </p>
           </div>
           {isOwner && (

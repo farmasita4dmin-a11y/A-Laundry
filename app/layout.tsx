@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'A Laundry — Manajemen Pesanan & Multi-Cabang',
+  title: 'A Laundry — more than just clean | Manajemen Pesanan & Multi-Cabang',
   description:
     'Aplikasi manajemen pesanan laundry multi-cabang dengan pelacakan status pakaian real-time, laporan keuangan, nota siap cetak, dan notifikasi WhatsApp.',
   appleWebApp: {
@@ -36,14 +36,14 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
-    title: 'A Laundry — Manajemen Pesanan & Multi-Cabang',
+    title: 'A Laundry — more than just clean | Manajemen Pesanan & Multi-Cabang',
     description:
       'Aplikasi manajemen pesanan laundry multi-cabang dengan pelacakan status pakaian real-time, laporan keuangan, nota siap cetak, dan notifikasi WhatsApp.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'A Laundry — Manajemen Pesanan & Multi-Cabang',
+    title: 'A Laundry — more than just clean | Manajemen Pesanan & Multi-Cabang',
     description:
       'Aplikasi manajemen pesanan laundry multi-cabang dengan pelacakan status pakaian real-time, laporan keuangan, nota siap cetak, dan notifikasi WhatsApp.',
   },

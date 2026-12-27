@@ -174,9 +174,14 @@ export function WorkspaceShell() {
           <div className="w-8 h-8 rounded-lg bg-[#0D9488] flex items-center justify-center shrink-0 shadow-sm">
             <Shirt className="w-4 h-4 text-white" />
           </div>
-          <span className="text-base font-bold tracking-tight text-white whitespace-nowrap">
-            {settings?.businessName || 'A Laundry'}
-          </span>
+          <div className="min-w-0 leading-tight">
+            <p className="text-base font-bold tracking-tight text-white truncate whitespace-nowrap">
+              {settings?.businessName || 'A Laundry'}
+            </p>
+            <p className="text-[10px] font-medium tracking-wide text-[#5EEAD4] truncate">
+              more than just clean
+            </p>
+          </div>
         </div>
         <button
           type="button"

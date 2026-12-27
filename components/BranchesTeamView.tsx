@@ -277,8 +277,13 @@ export function BranchesTeamView() {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-[#0D1B1E]">Kelola Cabang A Laundry</h2>
-              <p className="text-xs text-[#5D7277]">
+              <h2 className="text-base font-semibold text-[#0D1B1E]">
+                Kelola Cabang A Laundry
+              </h2>
+              <p className="text-[11px] font-medium tracking-wide text-[#0F766E]">
+                more than just clean
+              </p>
+              <p className="text-xs text-[#5D7277] mt-0.5">
                 Setiap cabang baru otomatis tersinkronisasi real-time dengan seluruh dashboard.
               </p>
             </div>
@@ -612,7 +617,8 @@ export function BranchesTeamView() {
               <code className="font-mono">{'{total}'}</code>,{' '}
               <code className="font-mono">{'{status_bayar}'}</code>,{' '}
               <code className="font-mono">{'{sisa_info}'}</code>,{' '}
-              <code className="font-mono">{'{jam_buka}'}</code>
+              <code className="font-mono">{'{jam_buka}'}</code>,{' '}
+              <code className="font-mono">{'{tagline}'}</code>
             </p>
           </div>
 
@@ -624,6 +630,9 @@ export function BranchesTeamView() {
               onChange={(e) => setBusinessNameDraft(e.target.value)}
               className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
             />
+            <p className="text-[11px] font-medium tracking-wide text-[#0F766E]">
+              Tagline aktif: more than just clean
+            </p>
           </div>
 
           <label className="flex items-center gap-2.5 text-sm text-slate-800 cursor-pointer">
