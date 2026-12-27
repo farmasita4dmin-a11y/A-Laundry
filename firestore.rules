@@ -592,14 +592,14 @@ service cloud.firestore {
         incoming().branchId == existing().branchId &&
         incoming().date == existing().date &&
         incoming().month == existing().month &&
-        incoming().checkInTime == existing().checkInTime &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly([
-            'checkOutTime', 'durationMinutes', 'status', 'notes', 'updatedAt'
+            'checkInTime', 'checkOutTime', 'durationMinutes', 'status', 'notes', 'updatedAt'
           ])) ||
           (isActiveMember() &&
             canAccessBranch(existing().branchId) &&
+            incoming().checkInTime == existing().checkInTime &&
             existing().status == 'hadir' &&
             incoming().status == 'selesai' &&
             incoming().checkOutTime.size() == 5 &&

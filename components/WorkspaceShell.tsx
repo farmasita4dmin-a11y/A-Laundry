@@ -33,6 +33,7 @@ import { OrderFormModal } from './OrderFormModal';
 import { ReceiptModal } from './ReceiptModal';
 import { WhatsAppPromptModal } from './WhatsAppPromptModal';
 import { DeleteOrderModal } from './DeleteOrderModal';
+import { EditOrderModal } from './EditOrderModal';
 import { PWAInstallButton } from './PWAInstallButton';
 import { useToast } from './ToastProvider';
 
@@ -105,6 +106,7 @@ export function WorkspaceShell() {
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [receiptOrder, setReceiptOrder] = useState<LaundryOrder | null>(null);
   const [waOrder, setWaOrder] = useState<LaundryOrder | null>(null);
+  const [orderToEdit, setOrderToEdit] = useState<LaundryOrder | null>(null);
   const [orderToDelete, setOrderToDelete] = useState<LaundryOrder | null>(null);
 
   const visibleNavItems = useMemo(
@@ -422,6 +424,7 @@ export function WorkspaceShell() {
                     onNavigate={(tab) => setActiveTab(tab)}
                     onOpenReceipt={(order) => setReceiptOrder(order)}
                     onTriggerWaPrompt={handleTriggerWaPrompt}
+                    onRequestEditOrder={isOwner ? (order) => setOrderToEdit(order) : undefined}
                     onRequestDeleteOrder={isOwner ? (order) => setOrderToDelete(order) : undefined}
                   />
                 )}
@@ -430,6 +433,7 @@ export function WorkspaceShell() {
                     onNewOrder={() => setOrderModalOpen(true)}
                     onOpenReceipt={(order) => setReceiptOrder(order)}
                     onTriggerWaPrompt={handleTriggerWaPrompt}
+                    onRequestEditOrder={isOwner ? (order) => setOrderToEdit(order) : undefined}
                     onRequestDeleteOrder={isOwner ? (order) => setOrderToDelete(order) : undefined}
                   />
                 )}
@@ -437,6 +441,7 @@ export function WorkspaceShell() {
                   <TrackingView
                     onOpenReceipt={(order) => setReceiptOrder(order)}
                     onTriggerWaPrompt={handleTriggerWaPrompt}
+                    onRequestEditOrder={isOwner ? (order) => setOrderToEdit(order) : undefined}
                     onRequestDeleteOrder={isOwner ? (order) => setOrderToDelete(order) : undefined}
                   />
                 )}
@@ -475,11 +480,14 @@ export function WorkspaceShell() {
       />
 
       {isOwner && (
-        <DeleteOrderModal
-          order={orderToDelete}
-          onConfirm={handleConfirmDeleteOrder}
-          onClose={() => setOrderToDelete(null)}
-        />
+        <>
+          <EditOrderModal order={orderToEdit} onClose={() => setOrderToEdit(null)} />
+          <DeleteOrderModal
+            order={orderToDelete}
+            onConfirm={handleConfirmDeleteOrder}
+            onClose={() => setOrderToDelete(null)}
+          />
+        </>
       )}
     </div>
   );

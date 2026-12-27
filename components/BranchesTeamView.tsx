@@ -20,6 +20,8 @@ import {
   type Branch,
   type ServicePrice,
   type ServiceUnit,
+  type TeamInvite,
+  type TeamMember,
 } from '@/lib/types';
 import {
   branchSchema,
@@ -29,6 +31,7 @@ import {
 } from '@/lib/validation';
 import { useAuth } from './AuthContext';
 import { useDashboardData } from './DashboardDataContext';
+import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { useToast } from './ToastProvider';
 
 export function BranchesTeamView() {
@@ -45,6 +48,7 @@ export function BranchesTeamView() {
     deleteBranch,
     inviteTeamMember,
     updateTeamMember,
+    updateTeamInvite,
     removeTeamMember,
     removeTeamInvite,
     saveServicePrice,
@@ -54,6 +58,23 @@ export function BranchesTeamView() {
   const { showToast } = useToast();
 
   const [subTab, setSubTab] = useState<'cabang' | 'tim' | 'layanan' | 'whatsapp'>('cabang');
+
+  // Confirmation dialogs
+  const [branchToDelete, setBranchToDelete] = useState<Branch | null>(null);
+  const [serviceToDelete, setServiceToDelete] = useState<ServicePrice | null>(null);
+  const [memberToDelete, setMemberToDelete] = useState<TeamMember | null>(null);
+  const [inviteToDelete, setInviteToDelete] = useState<TeamInvite | null>(null);
+
+  // Team member & invite edit modals
+  const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
+  const [editMemberName, setEditMemberName] = useState('');
+  const [editMemberBranch, setEditMemberBranch] = useState('');
+  const [savingMember, setSavingMember] = useState(false);
+
+  const [editingInvite, setEditingInvite] = useState<TeamInvite | null>(null);
+  const [editInviteName, setEditInviteName] = useState('');
+  const [editInviteBranch, setEditInviteBranch] = useState('');
+  const [savingInvite, setSavingInvite] = useState(false);
 
   // Branch Modal
   const [branchModalOpen, setBranchModalOpen] = useState(false);
@@ -364,14 +385,7 @@ export function BranchesTeamView() {
                         {isOwner && (
                           <button
                             type="button"
-                            onClick={async () => {
-                              try {
-                                await deleteBranch(b.id);
-                                showToast(`Cabang ${b.name} dihapus.`);
-                              } catch {
-                                showToast('Gagal menghapus cabang.', 'error');
-                              }
-                            }}
+                            onClick={() => setBranchToDelete(b)}
                             className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
                             title="Hapus cabang"
                           >
@@ -491,10 +505,19 @@ export function BranchesTeamView() {
                       )}
                       <button
                         type="button"
-                        onClick={async () => {
-                          await removeTeamMember(m.id);
-                          showToast(`Akses ${m.displayName} dicabut.`);
+                        onClick={() => {
+                          setEditingMember(m);
+                          setEditMemberName(m.displayName);
+                          setEditMemberBranch(m.branchId || '');
                         }}
+                        className="p-1.5 text-[#5D7277] hover:text-[#0D1B1E] hover:bg-slate-100 rounded-md"
+                        title="Edit anggota"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMemberToDelete(m)}
                         className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
                         title="Hapus akses"
                       >
@@ -524,16 +547,27 @@ export function BranchesTeamView() {
                         <p className="font-medium text-[#0D1B1E]">{inv.displayName}</p>
                         <p className="text-xs text-[#5D7277]">{inv.email}</p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await removeTeamInvite(inv.id);
-                          showToast('Undangan dibatalkan.');
-                        }}
-                        className="text-xs text-red-600 hover:underline"
-                      >
-                        Batalkan
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingInvite(inv);
+                            setEditInviteName(inv.displayName);
+                            setEditInviteBranch(inv.branchId || '');
+                          }}
+                          className="p-1.5 text-[#5D7277] hover:text-[#0D1B1E] hover:bg-slate-100 rounded-md"
+                          title="Edit undangan"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setInviteToDelete(inv)}
+                          className="text-xs text-red-600 hover:underline"
+                        >
+                          Batalkan
+                        </button>
+                      </div>
                     </div>
                   ))}
               </div>
@@ -594,11 +628,9 @@ export function BranchesTeamView() {
                       {isOwner && (
                         <button
                           type="button"
-                          onClick={async () => {
-                            await deleteServicePrice(s.id);
-                            showToast('Layanan dihapus.');
-                          }}
+                          onClick={() => setServiceToDelete(s)}
                           className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
+                          title="Hapus layanan"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -923,6 +955,310 @@ export function BranchesTeamView() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Edit Team Member Modal */}
+      <AnimatePresence>
+        {editingMember && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50"
+            onClick={() => {
+              if (!savingMember) setEditingMember(null);
+            }}
+          >
+            <motion.form
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (editMemberName.trim().length < 2) {
+                  showToast('Nama anggota minimal 2 huruf.', 'error');
+                  return;
+                }
+                setSavingMember(true);
+                try {
+                  await updateTeamMember(editingMember.id, {
+                    displayName: editMemberName.trim(),
+                    branchId: editMemberBranch,
+                  });
+                  showToast(`Data ${editMemberName.trim()} diperbarui.`);
+                  setEditingMember(null);
+                } catch {
+                  showToast('Gagal memperbarui anggota.', 'error');
+                } finally {
+                  setSavingMember(false);
+                }
+              }}
+              className="w-full max-w-md bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-semibold text-[#0D1B1E]">Edit Anggota Tim</h3>
+                  <p className="text-xs text-[#5D7277]">{editingMember.email}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingMember(null)}
+                  className="p-1.5 text-slate-400 hover:text-slate-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-700">Nama Tampilan</label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    value={editMemberName}
+                    onChange={(e) => setEditMemberName(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-700">Cabang Tugas</label>
+                  <select
+                    value={editMemberBranch}
+                    onChange={(e) => setEditMemberBranch(e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg"
+                  >
+                    <option value="">— Belum ditetapkan —</option>
+                    {branches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingMember(null)}
+                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] rounded-lg"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingMember}
+                  className="px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg"
+                >
+                  {savingMember ? 'Menyimpan...' : 'Simpan'}
+                </button>
+              </div>
+            </motion.form>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Edit Invite Modal */}
+      <AnimatePresence>
+        {editingInvite && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50"
+            onClick={() => {
+              if (!savingInvite) setEditingInvite(null);
+            }}
+          >
+            <motion.form
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (editInviteName.trim().length < 2) {
+                  showToast('Nama karyawan minimal 2 huruf.', 'error');
+                  return;
+                }
+                setSavingInvite(true);
+                try {
+                  await updateTeamInvite(editingInvite.id, {
+                    displayName: editInviteName.trim(),
+                    branchId: editInviteBranch,
+                  });
+                  showToast(`Undangan ${editingInvite.email} diperbarui.`);
+                  setEditingInvite(null);
+                } catch {
+                  showToast('Gagal memperbarui undangan.', 'error');
+                } finally {
+                  setSavingInvite(false);
+                }
+              }}
+              className="w-full max-w-md bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-semibold text-[#0D1B1E]">Edit Undangan Karyawan</h3>
+                  <p className="text-xs text-[#5D7277]">{editingInvite.email}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingInvite(null)}
+                  className="p-1.5 text-slate-400 hover:text-slate-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-700">Nama Karyawan</label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    value={editInviteName}
+                    onChange={(e) => setEditInviteName(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-700">Cabang Tugas</label>
+                  <select
+                    value={editInviteBranch}
+                    onChange={(e) => setEditInviteBranch(e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg"
+                  >
+                    <option value="">Semua Cabang</option>
+                    {branches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingInvite(null)}
+                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] rounded-lg"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingInvite}
+                  className="px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg"
+                >
+                  {savingInvite ? 'Menyimpan...' : 'Simpan'}
+                </button>
+              </div>
+            </motion.form>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Delete Confirmations */}
+      <ConfirmDeleteModal
+        open={Boolean(branchToDelete)}
+        title="Hapus Cabang"
+        description="Cabang ini akan dihapus permanen dari daftar cabang aktif. Pastikan tidak ada transaksi berjalan yang masih menggunakan cabang ini."
+        details={
+          branchToDelete
+            ? [
+                { label: 'Nama Cabang', value: branchToDelete.name },
+                { label: 'Kode', value: branchToDelete.code, mono: true },
+                { label: 'Penanggung Jawab', value: branchToDelete.managerName },
+              ]
+            : []
+        }
+        confirmLabel="Hapus Cabang"
+        onConfirm={async () => {
+          if (!branchToDelete) return;
+          try {
+            await deleteBranch(branchToDelete.id);
+            showToast(`Cabang ${branchToDelete.name} dihapus.`);
+          } catch {
+            showToast('Gagal menghapus cabang.', 'error');
+          }
+        }}
+        onClose={() => setBranchToDelete(null)}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(serviceToDelete)}
+        title="Hapus Tarif Layanan"
+        description="Tarif layanan ini akan dihapus dari katalog tambah cepat pesanan."
+        details={
+          serviceToDelete
+            ? [
+                { label: 'Nama Layanan', value: serviceToDelete.name },
+                {
+                  label: 'Harga',
+                  value: `${formatRupiah(serviceToDelete.price)} / ${serviceToDelete.unit}`,
+                  mono: true,
+                },
+              ]
+            : []
+        }
+        confirmLabel="Hapus Layanan"
+        onConfirm={async () => {
+          if (!serviceToDelete) return;
+          try {
+            await deleteServicePrice(serviceToDelete.id);
+            showToast(`Layanan ${serviceToDelete.name} dihapus.`);
+          } catch {
+            showToast('Gagal menghapus layanan.', 'error');
+          }
+        }}
+        onClose={() => setServiceToDelete(null)}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(memberToDelete)}
+        title="Hapus Akses Anggota"
+        description="Akses akun Google karyawan ini akan dicabut permanen dari sistem."
+        details={
+          memberToDelete
+            ? [
+                { label: 'Nama', value: memberToDelete.displayName },
+                { label: 'Email', value: memberToDelete.email },
+              ]
+            : []
+        }
+        confirmLabel="Hapus Akses"
+        onConfirm={async () => {
+          if (!memberToDelete) return;
+          try {
+            await removeTeamMember(memberToDelete.id);
+            showToast(`Akses ${memberToDelete.displayName} dicabut.`);
+          } catch {
+            showToast('Gagal mencabut akses anggota.', 'error');
+          }
+        }}
+        onClose={() => setMemberToDelete(null)}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(inviteToDelete)}
+        title="Batalkan Undangan"
+        description="Undangan email ini akan dihapus dan tidak otomatis aktif saat login."
+        details={
+          inviteToDelete
+            ? [
+                { label: 'Nama', value: inviteToDelete.displayName },
+                { label: 'Email', value: inviteToDelete.email },
+              ]
+            : []
+        }
+        confirmLabel="Ya, Batalkan"
+        onConfirm={async () => {
+          if (!inviteToDelete) return;
+          try {
+            await removeTeamInvite(inviteToDelete.id);
+            showToast('Undangan dibatalkan.');
+          } catch {
+            showToast('Gagal membatalkan undangan.', 'error');
+          }
+        }}
+        onClose={() => setInviteToDelete(null)}
+      />
     </div>
   );
 }

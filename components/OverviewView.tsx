@@ -14,6 +14,7 @@ import {
   Clock,
   LogIn,
   LogOut,
+  Pencil,
 } from 'lucide-react';
 import {
   BRAND_LOGO_PATH,
@@ -37,6 +38,7 @@ interface OverviewViewProps {
   ) => void;
   onOpenReceipt: (order: LaundryOrder) => void;
   onTriggerWaPrompt: (order: LaundryOrder) => void;
+  onRequestEditOrder?: (order: LaundryOrder) => void;
   onRequestDeleteOrder?: (order: LaundryOrder) => void;
 }
 
@@ -45,6 +47,7 @@ export function OverviewView({
   onNavigate,
   onOpenReceipt,
   onTriggerWaPrompt,
+  onRequestEditOrder,
   onRequestDeleteOrder,
 }: OverviewViewProps) {
   const { isOwner } = useAuth();
@@ -600,6 +603,16 @@ export function OverviewView({
                             >
                               <Printer className="w-4 h-4" />
                             </button>
+                            {isOwner && onRequestEditOrder && (
+                              <button
+                                type="button"
+                                onClick={() => onRequestEditOrder(order)}
+                                className="p-1.5 text-[#5D7277] hover:text-[#0D1B1E] hover:bg-slate-100 rounded-md"
+                                title="Edit pesanan (khusus pemilik)"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                            )}
                             {isOwner && onRequestDeleteOrder && (
                               <button
                                 type="button"

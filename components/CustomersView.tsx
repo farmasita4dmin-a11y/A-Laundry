@@ -18,6 +18,7 @@ import {
 import { customerSchema } from '@/lib/validation';
 import { useAuth } from './AuthContext';
 import { useDashboardData } from './DashboardDataContext';
+import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { useToast } from './ToastProvider';
 
 export function CustomersView() {
@@ -43,6 +44,7 @@ export function CustomersView() {
   const [branchId, setBranchId] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(null);
 
   const branchMap = useMemo(
     () => Object.fromEntries(branches.map((b) => [b.id, b.name])),
@@ -125,11 +127,11 @@ export function CustomersView() {
     }
   };
 
-  const handleDelete = async (c: Customer) => {
-    if (!isOwner) return;
+  const handleConfirmDelete = async () => {
+    if (!isOwner || !customerToDelete) return;
     try {
-      await deleteCustomer(c.id);
-      showToast(`Pelanggan ${c.name} dihapus.`);
+      await deleteCustomer(customerToDelete.id);
+      showToast(`Pelanggan ${customerToDelete.name} dihapus.`);
     } catch {
       showToast('Gagal menghapus pelanggan.', 'error');
     }
@@ -235,7 +237,7 @@ export function CustomersView() {
                           {isOwner && (
                             <button
                               type="button"
-                              onClick={() => handleDelete(c)}
+                              onClick={() => setCustomerToDelete(c)}
                               className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
                               title="Hapus pelanggan"
                             >
@@ -361,6 +363,24 @@ export function CustomersView() {
           </div>
         )}
       </AnimatePresence>
+
+      <ConfirmDeleteModal
+        open={Boolean(customerToDelete)}
+        title="Hapus Pelanggan"
+        description="Data pelanggan ini akan dihapus permanen dari daftar. Riwayat nota lama tetap tersimpan."
+        details={
+          customerToDelete
+            ? [
+                { label: 'Nama Pelanggan', value: customerToDelete.name },
+                { label: 'No. WhatsApp', value: customerToDelete.phone, mono: true },
+                { label: 'Cabang', value: branchMap[customerToDelete.branchId] || '-' },
+              ]
+            : []
+        }
+        confirmLabel="Hapus Pelanggan"
+        onConfirm={handleConfirmDelete}
+        onClose={() => setCustomerToDelete(null)}
+      />
     </div>
   );
 }

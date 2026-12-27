@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  Pencil,
   Plus,
   Trash2,
   UserPlus,
@@ -20,8 +21,10 @@ import {
   getCurrentMonthStr,
   getTodayDateStr,
   type AttendanceRecord,
+  type BranchEmployee,
 } from '@/lib/types';
 import { useDashboardData } from './DashboardDataContext';
+import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { useToast } from './ToastProvider';
 
 type RecapMode = 'harian' | 'bulanan';
@@ -49,6 +52,7 @@ export function AttendanceRecapView() {
     selectedBranchId,
     setSelectedBranchId,
     ownerCloseAttendance,
+    ownerUpdateAttendance,
     deleteAttendanceRecord,
     createBranchEmployee,
     updateBranchEmployee,
@@ -63,7 +67,15 @@ export function AttendanceRecapView() {
   const [closeTimeInput, setCloseTimeInput] = useState<string>('17:00');
   const [closeNoteInput, setCloseNoteInput] = useState<string>('');
   const [savingClose, setSavingClose] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // Full edit attendance modal
+  const [editingRecord, setEditingRecord] = useState<AttendanceRecord | null>(null);
+  const [editInTime, setEditInTime] = useState('08:00');
+  const [editOutTime, setEditOutTime] = useState('');
+  const [editStatus, setEditStatus] = useState<'hadir' | 'selesai'>('hadir');
+  const [editNotes, setEditNotes] = useState('');
+  const [savingEditRec, setSavingEditRec] = useState(false);
+  const [recordToDelete, setRecordToDelete] = useState<AttendanceRecord | null>(null);
 
   // Branch Employees Roster Modal
   const [rosterOpen, setRosterOpen] = useState(false);
@@ -71,7 +83,13 @@ export function AttendanceRecapView() {
   const [empBranchId, setEmpBranchId] = useState('');
   const [empRole, setEmpRole] = useState('Kasir / Operasional');
   const [savingEmp, setSavingEmp] = useState(false);
-  const [confirmDeleteEmpId, setConfirmDeleteEmpId] = useState<string | null>(null);
+  const [editingEmp, setEditingEmp] = useState<BranchEmployee | null>(null);
+  const [editEmpName, setEditEmpName] = useState('');
+  const [editEmpBranchId, setEditEmpBranchId] = useState('');
+  const [editEmpRole, setEditEmpRole] = useState('');
+  const [editEmpActive, setEditEmpActive] = useState(true);
+  const [savingEditEmp, setSavingEditEmp] = useState(false);
+  const [empToDelete, setEmpToDelete] = useState<BranchEmployee | null>(null);
 
   const periodRecords = useMemo(
     () =>
@@ -226,13 +244,44 @@ export function AttendanceRecapView() {
     }
   };
 
-  const handleDeleteEmployee = async (id: string) => {
+  const handleConfirmDeleteEmployee = async () => {
+    if (!empToDelete) return;
     try {
-      await deleteBranchEmployee(id);
-      setConfirmDeleteEmpId(null);
-      showToast('Nama karyawan dihapus dari daftar cabang.');
+      await deleteBranchEmployee(empToDelete.id);
+      showToast(`Nama karyawan ${empToDelete.name} dihapus dari daftar cabang.`);
     } catch {
       showToast('Gagal menghapus nama karyawan.', 'error');
+    }
+  };
+
+  const handleOpenEditEmployee = (emp: BranchEmployee) => {
+    setEditingEmp(emp);
+    setEditEmpName(emp.name);
+    setEditEmpBranchId(emp.branchId);
+    setEditEmpRole(emp.roleLabel || '');
+    setEditEmpActive(emp.isActive);
+  };
+
+  const handleSaveEditEmployee = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEmp || editEmpName.trim().length < 2) {
+      showToast('Nama karyawan minimal 2 huruf.', 'error');
+      return;
+    }
+    setSavingEditEmp(true);
+    try {
+      await updateBranchEmployee(editingEmp.id, {
+        name: editEmpName.trim(),
+        branchId: editEmpBranchId,
+        roleLabel: editEmpRole.trim(),
+        isActive: editEmpActive,
+      });
+      showToast(`Data karyawan ${editEmpName.trim()} diperbarui.`);
+      setEditingEmp(null);
+    } catch {
+      showToast('Gagal menyimpan perubahan karyawan.', 'error');
+    } finally {
+      setSavingEditEmp(false);
     }
   };
 
@@ -240,6 +289,34 @@ export function AttendanceRecapView() {
     setClosingRecord(rec);
     setCloseTimeInput('17:00');
     setCloseNoteInput(rec.notes || '');
+  };
+
+  const handleOpenEditRecord = (rec: AttendanceRecord) => {
+    setEditingRecord(rec);
+    setEditInTime(rec.checkInTime);
+    setEditOutTime(rec.checkOutTime || '17:00');
+    setEditStatus(rec.status);
+    setEditNotes(rec.notes || '');
+  };
+
+  const handleSaveEditRecord = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRecord) return;
+    setSavingEditRec(true);
+    try {
+      await ownerUpdateAttendance(editingRecord, {
+        checkInTime: editInTime,
+        checkOutTime: editOutTime,
+        status: editStatus,
+        notes: editNotes,
+      });
+      showToast(`Presensi ${editingRecord.employeeName} diperbarui.`);
+      setEditingRecord(null);
+    } catch {
+      showToast('Gagal memperbarui presensi. Pastikan format jam JJ:MM.', 'error');
+    } finally {
+      setSavingEditRec(false);
+    }
   };
 
   const handleConfirmClose = async (e: React.FormEvent) => {
@@ -257,11 +334,11 @@ export function AttendanceRecapView() {
     }
   };
 
-  const handleDelete = async (recId: string) => {
+  const handleConfirmDeleteRecord = async () => {
+    if (!recordToDelete) return;
     try {
-      await deleteAttendanceRecord(recId);
-      setConfirmDeleteId(null);
-      showToast('Data presensi berhasil dihapus.');
+      await deleteAttendanceRecord(recordToDelete.id);
+      showToast(`Data presensi ${recordToDelete.employeeName} berhasil dihapus.`);
     } catch {
       showToast('Gagal menghapus data presensi.', 'error');
     }
@@ -654,34 +731,22 @@ export function AttendanceRecapView() {
                             Tandai Pulang
                           </button>
                         )}
-                        {confirmDeleteId === rec.id ? (
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(rec.id)}
-                              className="px-2 py-1 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md whitespace-nowrap"
-                            >
-                              Ya, Hapus
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="p-1 text-[#5D7277] hover:bg-slate-100 rounded-md"
-                              aria-label="Batal"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(rec.id)}
-                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
-                            title="Hapus presensi"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditRecord(rec)}
+                          className="p-1.5 text-[#5D7277] hover:text-[#0D1B1E] hover:bg-slate-100 rounded-md"
+                          title="Edit presensi"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRecordToDelete(rec)}
+                          className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
+                          title="Hapus presensi"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -812,34 +877,22 @@ export function AttendanceRecapView() {
                       >
                         {emp.isActive ? 'Aktif' : 'Nonaktif'}
                       </button>
-                      {confirmDeleteEmpId === emp.id ? (
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteEmployee(emp.id)}
-                            className="px-2 py-1 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md whitespace-nowrap"
-                          >
-                            Hapus
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteEmpId(null)}
-                            className="p-1 text-[#5D7277] hover:bg-slate-100 rounded-md"
-                            aria-label="Batal"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteEmpId(emp.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
-                          title="Hapus nama karyawan"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditEmployee(emp)}
+                        className="p-1.5 text-[#5D7277] hover:text-[#0D1B1E] hover:bg-slate-100 rounded-md"
+                        title="Edit nama karyawan"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEmpToDelete(emp)}
+                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
+                        title="Hapus nama karyawan"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
                 ))
@@ -919,6 +972,242 @@ export function AttendanceRecapView() {
           </div>
         </div>
       )}
+
+      {/* Owner Edit Attendance Modal */}
+      {editingRecord && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50">
+          <div className="w-full max-w-md bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-semibold text-[#0D1B1E]">Edit Data Presensi</h3>
+                <p className="text-xs text-[#5D7277] mt-0.5">
+                  {editingRecord.employeeName} · {editingRecord.branchName} ·{' '}
+                  {formatDateIndo(editingRecord.date)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingRecord(null)}
+                className="p-1.5 text-[#5D7277] hover:bg-slate-100 rounded-md"
+                aria-label="Tutup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditRecord} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#5D7277] mb-1">
+                    Jam Masuk
+                  </label>
+                  <input
+                    type="time"
+                    required
+                    value={editInTime}
+                    onChange={(e) => setEditInTime(e.target.value)}
+                    className="w-full px-3 py-2 text-sm font-mono bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#5D7277] mb-1">
+                    Status
+                  </label>
+                  <select
+                    value={editStatus}
+                    onChange={(e) => setEditStatus(e.target.value as 'hadir' | 'selesai')}
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                  >
+                    <option value="hadir">Bertugas</option>
+                    <option value="selesai">Selesai</option>
+                  </select>
+                </div>
+              </div>
+
+              {editStatus === 'selesai' && (
+                <div>
+                  <label className="block text-xs font-medium text-[#5D7277] mb-1">
+                    Jam Pulang
+                  </label>
+                  <input
+                    type="time"
+                    required
+                    value={editOutTime}
+                    onChange={(e) => setEditOutTime(e.target.value)}
+                    className="w-full px-3 py-2 text-sm font-mono bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-medium text-[#5D7277] mb-1">
+                  Catatan (opsional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={200}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingRecord(null)}
+                  className="px-4 py-2 text-xs font-medium text-[#5D7277] bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEditRec}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg"
+                >
+                  {savingEditRec ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Owner Edit Branch Employee Modal */}
+      {editingEmp && (
+        <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 bg-[#0B1618]/50">
+          <div className="w-full max-w-md bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-semibold text-[#0D1B1E]">Edit Nama Karyawan</h3>
+                <p className="text-xs text-[#5D7277] mt-0.5">
+                  Perubahan otomatis tersinkron ke pilihan Nama Karyawan cabang.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingEmp(null)}
+                className="p-1.5 text-[#5D7277] hover:bg-slate-100 rounded-md"
+                aria-label="Tutup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditEmployee} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-medium text-[#5D7277] mb-1">
+                  Nama Karyawan
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  value={editEmpName}
+                  onChange={(e) => setEditEmpName(e.target.value)}
+                  className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#5D7277] mb-1">
+                  Cabang Tugas
+                </label>
+                <select
+                  required
+                  value={editEmpBranchId}
+                  onChange={(e) => setEditEmpBranchId(e.target.value)}
+                  className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                >
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#5D7277] mb-1">Posisi</label>
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={editEmpRole}
+                  onChange={(e) => setEditEmpRole(e.target.value)}
+                  className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:border-[#0F766E]"
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editEmpActive}
+                  onChange={(e) => setEditEmpActive(e.target.checked)}
+                  className="w-4 h-4 accent-[#0F766E] rounded"
+                />
+                <span>Karyawan aktif</span>
+              </label>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingEmp(null)}
+                  className="px-4 py-2 text-xs font-medium text-[#5D7277] bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEditEmp}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 rounded-lg"
+                >
+                  {savingEditEmp ? 'Menyimpan...' : 'Simpan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmations */}
+      <ConfirmDeleteModal
+        open={Boolean(recordToDelete)}
+        title="Hapus Data Presensi"
+        description="Catatan presensi ini akan dihapus permanen dari rekap cabang."
+        details={
+          recordToDelete
+            ? [
+                { label: 'Karyawan', value: recordToDelete.employeeName },
+                { label: 'Cabang', value: recordToDelete.branchName },
+                { label: 'Tanggal', value: formatDateIndo(recordToDelete.date) },
+                {
+                  label: 'Jam Masuk / Pulang',
+                  value: `${recordToDelete.checkInTime} - ${recordToDelete.checkOutTime || '-'}`,
+                  mono: true,
+                },
+              ]
+            : []
+        }
+        confirmLabel="Hapus Presensi"
+        onConfirm={handleConfirmDeleteRecord}
+        onClose={() => setRecordToDelete(null)}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(empToDelete)}
+        title="Hapus Nama Karyawan"
+        description="Nama karyawan ini akan dihapus dari daftar pilihan cabang. Riwayat presensi lama tetap tersimpan."
+        details={
+          empToDelete
+            ? [
+                { label: 'Nama Karyawan', value: empToDelete.name },
+                { label: 'Cabang', value: empToDelete.branchName },
+                { label: 'Posisi', value: empToDelete.roleLabel || 'Karyawan' },
+              ]
+            : []
+        }
+        confirmLabel="Hapus Karyawan"
+        onConfirm={handleConfirmDeleteEmployee}
+        onClose={() => setEmpToDelete(null)}
+      />
     </div>
   );
 }

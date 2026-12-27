@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { ArrowRight, MessageCircle, Printer, Trash2 } from 'lucide-react';
+import { ArrowRight, MessageCircle, Pencil, Printer, Trash2 } from 'lucide-react';
 import {
   formatRupiah,
   getNextStatus,
@@ -17,12 +17,14 @@ import { useToast } from './ToastProvider';
 interface TrackingViewProps {
   onOpenReceipt: (order: LaundryOrder) => void;
   onTriggerWaPrompt: (order: LaundryOrder) => void;
+  onRequestEditOrder?: (order: LaundryOrder) => void;
   onRequestDeleteOrder?: (order: LaundryOrder) => void;
 }
 
 export function TrackingView({
   onOpenReceipt,
   onTriggerWaPrompt,
+  onRequestEditOrder,
   onRequestDeleteOrder,
 }: TrackingViewProps) {
   const { isOwner } = useAuth();
@@ -114,6 +116,16 @@ export function TrackingView({
                               >
                                 <Printer className="w-3.5 h-3.5" />
                               </button>
+                              {isOwner && onRequestEditOrder && (
+                                <button
+                                  type="button"
+                                  onClick={() => onRequestEditOrder(order)}
+                                  className="p-1 text-slate-400 hover:text-[#0D1B1E] rounded"
+                                  title="Edit pesanan (khusus pemilik)"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </button>
+                              )}
                               {isOwner && onRequestDeleteOrder && (
                                 <button
                                   type="button"

@@ -107,12 +107,32 @@ interface DashboardDataValue {
     paidAmount: number,
     paymentMethod: PaymentMethod
   ) => Promise<void>;
+  updateOrderDetails: (
+    order: LaundryOrder,
+    input: {
+      customerName: string;
+      customerPhone: string;
+      customerAddress: string;
+      createdByName: string;
+      orderDate: string;
+      estimatedFinish: string;
+      status: OrderStatus;
+      items: OrderItem[];
+      paidAmount: number;
+      paymentMethod: PaymentMethod;
+      notes: string;
+    }
+  ) => Promise<void>;
   markOrderWaNotified: (orderId: string) => Promise<void>;
   deleteOrder: (order: LaundryOrder) => Promise<void>;
   inviteTeamMember: (email: string, displayName: string, branchId: string) => Promise<void>;
   updateTeamMember: (
     memberId: string,
     patch: { status?: 'active' | 'pending'; branchId?: string; displayName?: string }
+  ) => Promise<void>;
+  updateTeamInvite: (
+    inviteId: string,
+    patch: { displayName: string; branchId: string }
   ) => Promise<void>;
   removeTeamMember: (memberId: string) => Promise<void>;
   removeTeamInvite: (inviteId: string) => Promise<void>;
@@ -133,6 +153,15 @@ interface DashboardDataValue {
     record: AttendanceRecord,
     checkOutTime: string,
     notes?: string
+  ) => Promise<void>;
+  ownerUpdateAttendance: (
+    record: AttendanceRecord,
+    input: {
+      checkInTime: string;
+      checkOutTime: string;
+      status: 'hadir' | 'selesai';
+      notes: string;
+    }
   ) => Promise<void>;
   deleteAttendanceRecord: (recordId: string) => Promise<void>;
   createBranchEmployee: (input: {
@@ -645,6 +674,87 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
     []
   );
 
+  const updateOrderDetails = useCallback(
+    async (
+      order: LaundryOrder,
+      input: {
+        customerName: string;
+        customerPhone: string;
+        customerAddress: string;
+        createdByName: string;
+        orderDate: string;
+        estimatedFinish: string;
+        status: OrderStatus;
+        items: OrderItem[];
+        paidAmount: number;
+        paymentMethod: PaymentMethod;
+        notes: string;
+      }
+    ) => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat mengedit rincian pesanan.');
+      }
+      const totalAmount = input.items.reduce(
+        (sum, item) => sum + Math.round((Number(item.qty) || 0) * (Number(item.price) || 0)),
+        0
+      );
+      const clampedPaid = Math.min(totalAmount, Math.max(0, Math.round(input.paidAmount)));
+      const paymentStatus: PaymentStatus =
+        clampedPaid >= totalAmount && totalAmount > 0
+          ? 'lunas'
+          : clampedPaid > 0
+            ? 'dp'
+            : 'belum_bayar';
+      const { totalQtyLabel, totalWeightKg } = summarizeItemsQty(input.items);
+      const orderMonth = input.orderDate.slice(0, 7);
+
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'orders', order.id), {
+        customerName: input.customerName.trim().slice(0, 120),
+        customerPhone: input.customerPhone.trim().slice(0, 25),
+        customerAddress: input.customerAddress.trim().slice(0, 300),
+        createdByName: input.createdByName.trim().slice(0, 100) || order.createdByName,
+        orderDate: input.orderDate,
+        orderMonth,
+        estimatedFinish: input.estimatedFinish.trim().slice(0, 40),
+        status: input.status,
+        items: input.items,
+        totalQtyLabel,
+        totalWeightKg,
+        totalAmount,
+        paidAmount: clampedPaid,
+        paymentStatus,
+        paymentMethod: input.paymentMethod,
+        notes: input.notes.trim().slice(0, 300),
+        updatedAt: serverTimestamp(),
+      });
+      batch.update(doc(db, 'orderTracking', order.orderCode), {
+        status: input.status,
+        totalQtyLabel,
+        estimatedFinish: input.estimatedFinish.trim().slice(0, 40),
+        updatedAt: serverTimestamp(),
+      });
+
+      const delta = totalAmount - (order.totalAmount || 0);
+      if (delta !== 0) {
+        const customer = customers.find((c) => c.id === order.customerId);
+        if (customer) {
+          batch.update(doc(db, 'customers', customer.id), {
+            totalSpent: Math.max(0, (customer.totalSpent || 0) + delta),
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }
+
+      try {
+        await batch.commit();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `orders/${order.id}`);
+      }
+    },
+    [customers, isOwner]
+  );
+
   const markOrderWaNotified = useCallback(async (orderId: string) => {
     try {
       await updateDoc(doc(db, 'orders', orderId), {
@@ -719,6 +829,24 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
       }
     },
     []
+  );
+
+  const updateTeamInvite = useCallback(
+    async (inviteId: string, patch: { displayName: string; branchId: string }) => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat mengubah undangan.');
+      }
+      try {
+        await updateDoc(doc(db, 'teamInvites', inviteId), {
+          displayName: patch.displayName.trim().slice(0, 100),
+          branchId: patch.branchId || '',
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `teamInvites/${inviteId}`);
+      }
+    },
+    [isOwner]
   );
 
   const removeTeamMember = useCallback(async (memberId: string) => {
@@ -900,6 +1028,45 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
           durationMinutes,
           status: 'selesai',
           notes: nextNotes,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `attendance/${record.id}`);
+      }
+    },
+    [isOwner]
+  );
+
+  const ownerUpdateAttendance = useCallback(
+    async (
+      record: AttendanceRecord,
+      input: {
+        checkInTime: string;
+        checkOutTime: string;
+        status: 'hadir' | 'selesai';
+        notes: string;
+      }
+    ) => {
+      if (!isOwner) {
+        throw new Error('Hanya pemilik yang dapat mengedit presensi.');
+      }
+      const cleanIn = input.checkInTime.trim();
+      const cleanOut = input.status === 'selesai' ? input.checkOutTime.trim() : '';
+      if (!/^[0-9]{2}:[0-9]{2}$/.test(cleanIn)) {
+        throw new Error('Format jam masuk harus JJ:MM.');
+      }
+      if (input.status === 'selesai' && !/^[0-9]{2}:[0-9]{2}$/.test(cleanOut)) {
+        throw new Error('Format jam pulang harus JJ:MM.');
+      }
+      const durationMinutes =
+        input.status === 'selesai' ? calculateDurationMinutes(cleanIn, cleanOut) : 0;
+      try {
+        await updateDoc(doc(db, 'attendance', record.id), {
+          checkInTime: cleanIn,
+          checkOutTime: cleanOut,
+          durationMinutes,
+          status: input.status,
+          notes: input.notes.trim().slice(0, 200),
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
@@ -1198,10 +1365,12 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         createOrder,
         updateOrderStatus,
         updateOrderPayment,
+        updateOrderDetails,
         markOrderWaNotified,
         deleteOrder,
         inviteTeamMember,
         updateTeamMember,
+        updateTeamInvite,
         removeTeamMember,
         removeTeamInvite,
         saveServicePrice,
@@ -1210,6 +1379,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         checkInAttendance,
         checkOutAttendance,
         ownerCloseAttendance,
+        ownerUpdateAttendance,
         deleteAttendanceRecord,
         createBranchEmployee,
         updateBranchEmployee,
