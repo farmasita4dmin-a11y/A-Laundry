@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
-import { X, Printer, MessageCircle, Copy, Check } from 'lucide-react';
+import { X, Printer, MessageCircle, Copy, Check, Bluetooth, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   BRAND_LOGO_PATH,
@@ -20,6 +20,8 @@ import {
   type LaundryOrder,
 } from '@/lib/types';
 import { useToast } from './ToastProvider';
+import { useThermalPrinter } from '@/hooks/useThermalPrinter';
+import { PrinterSettingsModal } from './PrinterSettingsModal';
 
 interface ReceiptModalProps {
   order: LaundryOrder | null;
@@ -31,6 +33,8 @@ interface ReceiptModalProps {
 export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalProps) {
   const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [printerModalOpen, setPrinterModalOpen] = useState(false);
+  const thermal = useThermalPrinter();
 
   const waMessage = useMemo(() => {
     if (!order) return '';
@@ -59,8 +63,50 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
     }
   };
 
+  const buildThermalPayload = () => {
+    if (!order) return null;
+    return {
+      businessName,
+      tagline: BRAND_TAGLINE,
+      branchName: order.branchName,
+      branchAddress: branch?.address || '',
+      branchPhone: branch?.phone || '',
+      openHours: branch?.openHours || '08:00 - 21:00',
+      orderCode: order.orderCode,
+      orderDate: formatDateIndo(order.orderDate),
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      estimatedFinish: order.estimatedFinish,
+      statusLabel: ORDER_STATUS_MAP[order.status].label,
+      cashierName: order.createdByName || 'Kasir',
+      items: order.items,
+      totalQtyLabel: order.totalQtyLabel,
+      totalAmount: order.totalAmount,
+      paidAmount: order.paidAmount,
+      paymentMethodLabel: PAYMENT_METHOD_LABELS[order.paymentMethod],
+      paymentStatusLabel: PAYMENT_STATUS_LABELS[order.paymentStatus],
+      notes: order.notes || '',
+    };
+  };
+
+  const handleThermalPrint = async () => {
+    const payload = buildThermalPayload();
+    if (!payload) return;
+    if (!thermal.isConnected) {
+      setPrinterModalOpen(true);
+      return;
+    }
+    const ok = await thermal.printReceipt(payload, { logoUrl: BRAND_LOGO_PATH });
+    if (ok) {
+      showToast(`Nota ${order?.orderCode} terkirim ke ${thermal.printerName || 'printer thermal'}.`);
+    } else {
+      showToast(thermal.error || 'Gagal mencetak ke printer thermal.', 'error');
+    }
+  };
+
   return (
-    <AnimatePresence>
+    <>
+      <AnimatePresence>
       {order && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50 backdrop-blur-[1px]"
@@ -249,6 +295,29 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
               </a>
               <button
                 type="button"
+                onClick={handleThermalPrint}
+                disabled={thermal.isPrinting}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-[#0F766E] bg-teal-50 border border-[#0F766E]/30 hover:bg-teal-100 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap"
+                title={
+                  thermal.isConnected
+                    ? `Cetak ke ${thermal.printerName} (${thermal.paperSize})`
+                    : 'Hubungkan printer thermal Bluetooth/USB'
+                }
+              >
+                <Bluetooth className="w-4 h-4 shrink-0" />
+                {thermal.isPrinting ? `${thermal.printProgress}%` : 'Thermal'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrinterModalOpen(true)}
+                className="inline-flex items-center justify-center p-2.5 text-slate-600 bg-white border border-[#E2E8EA] hover:bg-slate-50 rounded-lg transition-colors"
+                title="Pengaturan printer thermal"
+                aria-label="Pengaturan printer thermal"
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
                 onClick={handlePrint}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg transition-colors whitespace-nowrap"
               >
@@ -267,6 +336,16 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
           </motion.div>
         </div>
       )}
+
     </AnimatePresence>
+
+      <PrinterSettingsModal
+        open={printerModalOpen}
+        onClose={() => setPrinterModalOpen(false)}
+        printer={thermal}
+        sampleReceipt={buildThermalPayload() || undefined}
+        logoUrl={BRAND_LOGO_PATH}
+      />
+    </>
   );
 }
