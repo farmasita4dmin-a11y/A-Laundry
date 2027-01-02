@@ -274,7 +274,7 @@ function EditOrderDialog({
             <div className="space-y-2">
               <p className="text-xs font-medium text-slate-700">Tambah Cepat Layanan</p>
               <div className="flex flex-wrap gap-1.5">
-                {presets.slice(0, 7).map((preset, idx) => (
+                {presets.map((preset, idx) => (
                   <button
                     key={`${preset.name}-${idx}`}
                     type="button"

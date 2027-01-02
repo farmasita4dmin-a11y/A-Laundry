@@ -141,6 +141,7 @@ interface DashboardDataValue {
     input: { name: string; unit: ServiceUnit; price: number; durationHours: number; isActive: boolean }
   ) => Promise<void>;
   deleteServicePrice: (id: string) => Promise<void>;
+  seedDefaultServices: () => Promise<number>;
   saveSettings: (input: {
     businessName: string;
     autoPromptWa: boolean;
@@ -918,6 +919,34 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
     }
   }, []);
 
+  const seedDefaultServices = useCallback(async (): Promise<number> => {
+    if (!isOwner) {
+      throw new Error('Hanya pemilik yang dapat mengisi template layanan.');
+    }
+    if (servicePrices.length > 0) return 0;
+    const batch = writeBatch(db);
+    DEFAULT_SERVICE_PRESETS.forEach((preset) => {
+      const ref = doc(collection(db, 'servicePrices'));
+      batch.set(ref, {
+        name: preset.name.slice(0, 100),
+        unit: preset.unit,
+        price: Math.max(0, Math.round(preset.price)),
+        durationHours: Math.max(1, Math.min(720, Math.round(preset.durationHours))),
+        isActive: true,
+        createdByUid: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+    try {
+      await batch.commit();
+      return DEFAULT_SERVICE_PRESETS.length;
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'servicePrices');
+      return 0;
+    }
+  }, [isOwner, servicePrices.length, uid]);
+
   const saveSettings = useCallback(
     async (input: {
       businessName: string;
@@ -1375,6 +1404,7 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
         removeTeamInvite,
         saveServicePrice,
         deleteServicePrice,
+        seedDefaultServices,
         saveSettings,
         checkInAttendance,
         checkOutAttendance,

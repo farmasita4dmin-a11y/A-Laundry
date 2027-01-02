@@ -16,22 +16,19 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   BRAND_LOGO_PATH,
   DEFAULT_WA_TEMPLATES,
-  formatRupiah,
   type Branch,
-  type ServicePrice,
-  type ServiceUnit,
   type TeamInvite,
   type TeamMember,
 } from '@/lib/types';
 import {
   branchSchema,
   inviteSchema,
-  servicePriceSchema,
   settingsSchema,
 } from '@/lib/validation';
 import { useAuth } from './AuthContext';
 import { useDashboardData } from './DashboardDataContext';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
+import { ServicesView } from './ServicesView';
 import { useToast } from './ToastProvider';
 
 export function BranchesTeamView() {
@@ -41,7 +38,6 @@ export function BranchesTeamView() {
     orders,
     teamMembers,
     teamInvites,
-    servicePrices,
     settings,
     createBranch,
     updateBranch,
@@ -51,8 +47,6 @@ export function BranchesTeamView() {
     updateTeamInvite,
     removeTeamMember,
     removeTeamInvite,
-    saveServicePrice,
-    deleteServicePrice,
     saveSettings,
   } = useDashboardData();
   const { showToast } = useToast();
@@ -61,7 +55,6 @@ export function BranchesTeamView() {
 
   // Confirmation dialogs
   const [branchToDelete, setBranchToDelete] = useState<Branch | null>(null);
-  const [serviceToDelete, setServiceToDelete] = useState<ServicePrice | null>(null);
   const [memberToDelete, setMemberToDelete] = useState<TeamMember | null>(null);
   const [inviteToDelete, setInviteToDelete] = useState<TeamInvite | null>(null);
 
@@ -93,16 +86,6 @@ export function BranchesTeamView() {
   const [invName, setInvName] = useState('');
   const [invBranch, setInvBranch] = useState('');
   const [inviting, setInviting] = useState(false);
-
-  // Service price modal
-  const [svcModalOpen, setSvcModalOpen] = useState(false);
-  const [editingSvc, setEditingSvc] = useState<ServicePrice | null>(null);
-  const [sName, setSName] = useState('');
-  const [sUnit, setSUnit] = useState<ServiceUnit>('kg');
-  const [sPrice, setSPrice] = useState(8000);
-  const [sHours, setSHours] = useState(48);
-  const [sActive, setSActive] = useState(true);
-  const [savingSvc, setSavingSvc] = useState(false);
 
   // WhatsApp settings (derived from live settings + local edits)
   const [businessNameDraft, setBusinessNameDraft] = useState<string | null>(null);
@@ -200,51 +183,6 @@ export function BranchesTeamView() {
     }
   };
 
-  const openAddSvc = () => {
-    setEditingSvc(null);
-    setSName('');
-    setSUnit('kg');
-    setSPrice(8000);
-    setSHours(48);
-    setSActive(true);
-    setSvcModalOpen(true);
-  };
-
-  const openEditSvc = (s: ServicePrice) => {
-    setEditingSvc(s);
-    setSName(s.name);
-    setSUnit(s.unit);
-    setSPrice(s.price);
-    setSHours(s.durationHours);
-    setSActive(s.isActive);
-    setSvcModalOpen(true);
-  };
-
-  const handleSaveSvc = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = servicePriceSchema.safeParse({
-      name: sName,
-      unit: sUnit,
-      price: Number(sPrice),
-      durationHours: Number(sHours),
-      isActive: sActive,
-    });
-    if (!parsed.success) {
-      showToast(parsed.error.issues[0]?.message || 'Periksa data layanan.', 'error');
-      return;
-    }
-    setSavingSvc(true);
-    try {
-      await saveServicePrice(editingSvc?.id || null, parsed.data);
-      showToast('Tarif layanan berhasil disimpan.');
-      setSvcModalOpen(false);
-    } catch {
-      showToast('Gagal menyimpan layanan.', 'error');
-    } finally {
-      setSavingSvc(false);
-    }
-  };
-
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = settingsSchema.safeParse({
@@ -276,7 +214,7 @@ export function BranchesTeamView() {
           [
             { id: 'cabang' as const, label: 'Cabang' },
             ...(isOwner ? [{ id: 'tim' as const, label: 'Tim & Akses' }] : []),
-            { id: 'layanan' as const, label: 'Daftar Harga' },
+            { id: 'layanan' as const, label: 'Jenis Layanan' },
             { id: 'whatsapp' as const, label: 'Template WhatsApp' },
           ]
         ).map((tab) => (
@@ -576,73 +514,8 @@ export function BranchesTeamView() {
         </div>
       )}
 
-      {/* DAFTAR HARGA */}
-      {subTab === 'layanan' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold text-[#0D1B1E]">Katalog Tarif Layanan</h2>
-              <p className="text-xs text-[#5D7277]">
-                Layanan aktif akan tampil sebagai tombol tambah cepat saat membuat pesanan.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={openAddSvc}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              Tambah Layanan
-            </button>
-          </div>
-
-          <div className="bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
-            {servicePrices.length === 0 ? (
-              <div className="p-10 text-center text-sm text-[#5D7277]">
-                Belum ada tarif khusus. Sistem menggunakan daftar layanan standar sementara.
-              </div>
-            ) : (
-              <div className="divide-y divide-[#EDF2F3]">
-                {servicePrices.map((s) => (
-                  <div
-                    key={s.id}
-                    className="px-5 py-3.5 flex items-center justify-between gap-4 text-sm"
-                  >
-                    <div>
-                      <p className="font-medium text-[#0D1B1E]">{s.name}</p>
-                      <p className="text-xs text-[#5D7277] tabular-nums">
-                        Estimasi {s.durationHours} jam · {s.isActive ? 'Aktif' : 'Nonaktif'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono font-semibold tabular-nums text-[#0D1B1E]">
-                        {formatRupiah(s.price)} / {s.unit}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => openEditSvc(s)}
-                        className="p-1.5 text-[#5D7277] hover:bg-slate-100 rounded-md"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      {isOwner && (
-                        <button
-                          type="button"
-                          onClick={() => setServiceToDelete(s)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md"
-                          title="Hapus layanan"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* JENIS LAYANAN */}
+      {subTab === 'layanan' && <ServicesView embedded />}
 
       {/* TEMPLATE WHATSAPP */}
       {subTab === 'whatsapp' && (
@@ -851,104 +724,6 @@ export function BranchesTeamView() {
                   className="px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg"
                 >
                   {savingBranch ? 'Menyimpan...' : 'Simpan'}
-                </button>
-              </div>
-            </motion.form>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Service Price Modal */}
-      <AnimatePresence>
-        {svcModalOpen && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1618]/50"
-            onClick={() => setSvcModalOpen(false)}
-          >
-            <motion.form
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              onClick={(e) => e.stopPropagation()}
-              onSubmit={handleSaveSvc}
-              className="w-full max-w-sm bg-white border border-[#E2E8EA] rounded-xl p-6 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#0D1B1E]">
-                  {editingSvc ? 'Edit Layanan' : 'Tambah Layanan'}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setSvcModalOpen(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700">Nama Layanan</label>
-                  <input
-                    type="text"
-                    required
-                    value={sName}
-                    onChange={(e) => setSName(e.target.value)}
-                    placeholder="Cuci Komplit Express"
-                    className="w-full px-3 py-2 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium text-slate-700">Satuan</label>
-                    <select
-                      value={sUnit}
-                      onChange={(e) => setSUnit(e.target.value as ServiceUnit)}
-                      className="w-full px-3 py-2 text-sm bg-white border border-[#E2E8EA] rounded-lg"
-                    >
-                      <option value="kg">kg</option>
-                      <option value="pcs">pcs</option>
-                      <option value="pasang">pasang</option>
-                      <option value="set">set</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium text-slate-700">Harga (Rp)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="500"
-                      value={sPrice}
-                      onChange={(e) => setSPrice(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm font-mono border border-[#E2E8EA] rounded-lg"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700">Estimasi (Jam)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="720"
-                    value={sHours}
-                    onChange={(e) => setSHours(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm font-mono border border-[#E2E8EA] rounded-lg"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setSvcModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-[#E2E8EA] rounded-lg"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingSvc}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-lg"
-                >
-                  {savingSvc ? 'Menyimpan...' : 'Simpan'}
                 </button>
               </div>
             </motion.form>
@@ -1179,35 +954,6 @@ export function BranchesTeamView() {
           }
         }}
         onClose={() => setBranchToDelete(null)}
-      />
-
-      <ConfirmDeleteModal
-        open={Boolean(serviceToDelete)}
-        title="Hapus Tarif Layanan"
-        description="Tarif layanan ini akan dihapus dari katalog tambah cepat pesanan."
-        details={
-          serviceToDelete
-            ? [
-                { label: 'Nama Layanan', value: serviceToDelete.name },
-                {
-                  label: 'Harga',
-                  value: `${formatRupiah(serviceToDelete.price)} / ${serviceToDelete.unit}`,
-                  mono: true,
-                },
-              ]
-            : []
-        }
-        confirmLabel="Hapus Layanan"
-        onConfirm={async () => {
-          if (!serviceToDelete) return;
-          try {
-            await deleteServicePrice(serviceToDelete.id);
-            showToast(`Layanan ${serviceToDelete.name} dihapus.`);
-          } catch {
-            showToast('Gagal menghapus layanan.', 'error');
-          }
-        }}
-        onClose={() => setServiceToDelete(null)}
       />
 
       <ConfirmDeleteModal

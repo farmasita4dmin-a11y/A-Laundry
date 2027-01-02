@@ -383,7 +383,7 @@ function OrderFormDialog({
               <div className="space-y-2">
                 <p className="text-xs font-medium text-slate-700">Tambah Cepat Layanan</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {presets.slice(0, 7).map((preset) => (
+                  {presets.map((preset) => (
                     <button
                       key={preset.id}
                       type="button"

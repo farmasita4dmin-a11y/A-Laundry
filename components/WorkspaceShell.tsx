@@ -15,6 +15,7 @@ import {
   X,
   ShieldCheck,
   CalendarCheck,
+  Tags,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { BRAND_LOGO_PATH, type LaundryOrder } from '@/lib/types';
@@ -29,6 +30,7 @@ import { BranchesTeamView } from './BranchesTeamView';
 import { UsersView } from './UsersView';
 import { EmployeeAttendanceView } from './EmployeeAttendanceView';
 import { AttendanceRecapView } from './AttendanceRecapView';
+import { ServicesView } from './ServicesView';
 import { OrderFormModal } from './OrderFormModal';
 import { ReceiptModal } from './ReceiptModal';
 import { WhatsAppPromptModal } from './WhatsAppPromptModal';
@@ -44,6 +46,7 @@ type NavTab =
   | 'pelanggan'
   | 'presensi'
   | 'laporan'
+  | 'layanan'
   | 'cabang'
   | 'pengguna';
 
@@ -64,6 +67,13 @@ const NAV_ITEMS: {
     label: 'Laporan',
     title: 'Laporan Keuangan',
     icon: BarChart3,
+    ownerOnly: true,
+  },
+  {
+    id: 'layanan',
+    label: 'Jenis Layanan',
+    title: 'Jenis Layanan & Tarif',
+    icon: Tags,
     ownerOnly: true,
   },
   {
@@ -121,7 +131,10 @@ export function WorkspaceShell() {
 
   const effectiveTab: NavTab =
     !isOwner &&
-    (activeTab === 'laporan' || activeTab === 'cabang' || activeTab === 'pengguna')
+    (activeTab === 'laporan' ||
+      activeTab === 'layanan' ||
+      activeTab === 'cabang' ||
+      activeTab === 'pengguna')
       ? 'ringkasan'
       : activeTab;
 
@@ -449,6 +462,7 @@ export function WorkspaceShell() {
                 {effectiveTab === 'presensi' &&
                   (isOwner ? <AttendanceRecapView /> : <EmployeeAttendanceView />)}
                 {effectiveTab === 'laporan' && isOwner && <ReportsView />}
+                {effectiveTab === 'layanan' && isOwner && <ServicesView />}
                 {effectiveTab === 'cabang' && isOwner && <BranchesTeamView />}
                 {effectiveTab === 'pengguna' && isOwner && <UsersView />}
               </>
