@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   CalendarCheck,
   Tags,
+  Settings,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { BRAND_LOGO_PATH, type LaundryOrder } from '@/lib/types';
@@ -78,9 +79,9 @@ const NAV_ITEMS: {
   },
   {
     id: 'cabang',
-    label: 'Cabang',
-    title: 'Cabang & Pengaturan',
-    icon: Building2,
+    label: 'Pengaturan',
+    title: 'Pengaturan',
+    icon: Settings,
     ownerOnly: true,
   },
   {
