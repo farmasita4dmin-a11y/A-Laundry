@@ -15,6 +15,8 @@ import {
   LogIn,
   LogOut,
   Pencil,
+  Scale,
+  CalendarDays,
 } from 'lucide-react';
 import {
   BRAND_LOGO_PATH,
@@ -30,6 +32,26 @@ import { useAuth } from './AuthContext';
 import { useDashboardData } from './DashboardDataContext';
 import { PaymentStatusLabel, StatusLabel } from './StatusBadge';
 import { useToast } from './ToastProvider';
+
+function getOrderWeightKg(order: LaundryOrder): number {
+  if (
+    typeof order.totalWeightKg === 'number' &&
+    !Number.isNaN(order.totalWeightKg) &&
+    order.totalWeightKg > 0
+  ) {
+    return order.totalWeightKg;
+  }
+  return order.items
+    .filter((i) => i.unit === 'kg')
+    .reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
+}
+
+function formatWeightKg(kg: number): string {
+  return `${new Intl.NumberFormat('id-ID', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(Number((kg || 0).toFixed(2)))} kg`;
+}
 
 interface OverviewViewProps {
   onNewOrder: () => void;
@@ -72,6 +94,7 @@ export function OverviewView({
   const [seeding, setSeeding] = useState(false);
   const [coverErr, setCoverErr] = useState(false);
   const [attendanceBusy, setAttendanceBusy] = useState(false);
+  const [weightDate, setWeightDate] = useState(() => getTodayDateStr());
 
   const pendingUsersCount = useMemo(
     () => (isOwner ? teamMembers.filter((m) => m.status === 'pending').length : 0),
@@ -161,6 +184,7 @@ export function OverviewView({
     const todayOrders = scopedOrders.filter((o) => o.orderDate === todayStr);
     const monthOrders = scopedOrders.filter((o) => o.orderMonth === monthStr);
     const todayRevenue = todayOrders.reduce((s, o) => s + o.paidAmount, 0);
+    const todayWeightKg = todayOrders.reduce((s, o) => s + getOrderWeightKg(o), 0);
     const monthRevenue = monthOrders.reduce((s, o) => s + o.paidAmount, 0);
     const activeCount = scopedOrders.filter(
       (o) => o.status !== 'selesai' && o.status !== 'diambil'
@@ -170,12 +194,28 @@ export function OverviewView({
     return {
       todayOrdersCount: todayOrders.length,
       todayRevenue,
+      todayWeightKg,
       monthRevenue,
       activeCount,
       readyCount,
       readyUnnotified,
     };
   }, [scopedOrders, todayStr, monthStr]);
+
+  const dailyWeightByBranch = useMemo(() => {
+    if (!isOwner) return { rows: [], totalKg: 0, totalOrders: 0, maxKg: 0 };
+    const rows = branches.map((b) => {
+      const dayOrders = orders.filter((o) => o.branchId === b.id && o.orderDate === weightDate);
+      const kg = Number(
+        dayOrders.reduce((sum, o) => sum + getOrderWeightKg(o), 0).toFixed(2)
+      );
+      return { branch: b, kg, ordersCount: dayOrders.length };
+    });
+    const totalKg = Number(rows.reduce((s, r) => s + r.kg, 0).toFixed(2));
+    const totalOrders = rows.reduce((s, r) => s + r.ordersCount, 0);
+    const maxKg = rows.reduce((m, r) => Math.max(m, r.kg), 0);
+    return { rows, totalKg, totalOrders, maxKg };
+  }, [isOwner, branches, orders, weightDate]);
 
   const branchSummary = useMemo(() => {
     const visibleBranches = isBranchLocked
@@ -186,10 +226,16 @@ export function OverviewView({
       const monthRev = bOrders
         .filter((o) => o.orderMonth === monthStr)
         .reduce((s, o) => s + o.paidAmount, 0);
+      const todayKg = Number(
+        bOrders
+          .filter((o) => o.orderDate === todayStr)
+          .reduce((s, o) => s + getOrderWeightKg(o), 0)
+          .toFixed(2)
+      );
       const active = bOrders.filter((o) => o.status !== 'diambil').length;
-      return { branch: b, monthRev, active, total: bOrders.length };
+      return { branch: b, monthRev, todayKg, active, total: bOrders.length };
     });
-  }, [branches, isBranchLocked, orders, monthStr, selectedBranchId]);
+  }, [branches, isBranchLocked, orders, monthStr, todayStr, selectedBranchId]);
 
   const handleAdvance = async (order: LaundryOrder) => {
     const next = getNextStatus(order.status);
@@ -393,7 +439,7 @@ export function OverviewView({
             {formatRupiah(kpis.todayRevenue)}
           </p>
           <p className="text-xs text-[#5D7277] tabular-nums">
-            {kpis.todayOrdersCount} pesanan masuk hari ini
+            {kpis.todayOrdersCount} pesanan · {formatWeightKg(kpis.todayWeightKg)} masuk hari ini
           </p>
         </div>
 
@@ -426,6 +472,95 @@ export function OverviewView({
           </p>
         </div>
       </div>
+
+      {/* Owner Daily Kilogram Intake per Branch / Outlet */}
+      {isOwner && (
+        <div className="bg-white border border-[#E2E8EA] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E8EA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-teal-50 text-[#0F766E] flex items-center justify-center shrink-0">
+                <Scale className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-[#0D1B1E]">
+                  Total Kilogram Cucian Masuk per Hari
+                </h2>
+                <p className="text-xs text-[#5D7277] tabular-nums">
+                  Total semua outlet:{' '}
+                  <span className="font-mono font-semibold text-[#0F766E]">
+                    {formatWeightKg(dailyWeightByBranch.totalKg)}
+                  </span>{' '}
+                  · {dailyWeightByBranch.totalOrders} pesanan masuk
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="relative flex items-center">
+                <CalendarDays className="w-3.5 h-3.5 text-[#5D7277] absolute left-2.5 pointer-events-none" />
+                <input
+                  type="date"
+                  value={weightDate}
+                  onChange={(e) => setWeightDate(e.target.value || todayStr)}
+                  aria-label="Pilih tanggal rekap kilogram"
+                  className="pl-8 pr-2.5 py-1.5 text-xs font-mono tabular-nums bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg text-[#0D1B1E] focus:outline-none focus:bg-white focus:border-[#0F766E]"
+                />
+              </div>
+              {weightDate !== todayStr && (
+                <button
+                  type="button"
+                  onClick={() => setWeightDate(todayStr)}
+                  className="px-2.5 py-1.5 text-xs font-medium text-[#0F766E] bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors whitespace-nowrap"
+                >
+                  Hari Ini
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {dailyWeightByBranch.rows.map(({ branch, kg, ordersCount }) => {
+              const isSelected = selectedBranchId === branch.id;
+              const pct =
+                dailyWeightByBranch.maxKg > 0
+                  ? Math.round((kg / dailyWeightByBranch.maxKg) * 100)
+                  : 0;
+              return (
+                <button
+                  key={branch.id}
+                  type="button"
+                  onClick={() => setSelectedBranchId(isSelected ? 'all' : branch.id)}
+                  className={`text-left p-4 rounded-xl border transition-colors space-y-2.5 ${
+                    isSelected
+                      ? 'border-[#0F766E] bg-teal-50/70'
+                      : 'border-[#E2E8EA] bg-[#F8FAFB] hover:bg-teal-50/30 hover:border-[#0F766E]/40'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#0D1B1E] truncate">
+                        {branch.name}
+                      </p>
+                      <p className="text-[11px] font-mono text-[#5D7277]">
+                        {branch.code} · {ordersCount} pesanan
+                      </p>
+                    </div>
+                    <p className="text-lg font-bold font-mono tabular-nums text-[#0F766E] shrink-0">
+                      {formatWeightKg(kg)}
+                    </p>
+                  </div>
+                  <div className="h-1.5 w-full bg-[#E2E8EA] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#0F766E] rounded-full transition-all duration-300"
+                      style={{ width: `${kg > 0 ? Math.max(6, pct) : 0}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Owner Today Attendance Shortcut Strip */}
       {isOwner && (
@@ -656,7 +791,7 @@ export function OverviewView({
             )}
           </div>
           <div className="divide-y divide-[#EDF2F3]">
-            {branchSummary.map(({ branch, monthRev, active }) => {
+            {branchSummary.map(({ branch, monthRev, todayKg, active }) => {
               const isSelected = selectedBranchId === branch.id;
               return (
                 <button
@@ -674,7 +809,10 @@ export function OverviewView({
                       <p className="text-sm font-medium text-[#0D1B1E] truncate">{branch.name}</p>
                     </div>
                     <p className="text-xs text-[#5D7277] mt-0.5 tabular-nums">
-                      {branch.code} · {active} pesanan aktif
+                      {branch.code} · {active} aktif ·{' '}
+                      <span className="font-mono font-medium text-[#0F766E]">
+                        {formatWeightKg(todayKg)} hari ini
+                      </span>
                     </p>
                   </div>
                   <div className="text-right shrink-0">
