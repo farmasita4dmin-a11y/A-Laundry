@@ -16,6 +16,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   BRAND_LOGO_PATH,
   DEFAULT_WA_TEMPLATES,
+  RECEIPT_POWERED_BY,
   type Branch,
   type TeamInvite,
   type TeamMember,
@@ -598,6 +599,10 @@ export function BranchesTeamView() {
               onChange={(e) => setWaReceiptDraft(e.target.value)}
               className="w-full px-3 py-2.5 text-sm border border-[#E2E8EA] rounded-lg focus:outline-none focus:border-[#0F766E]"
             />
+            <p className="text-[11px] text-[#5D7277] select-none">
+              Footer permanen otomatis (tidak dapat diubah/dihapus):{' '}
+              <span className="font-semibold text-[#0D1B1E]">{RECEIPT_POWERED_BY}</span>
+            </p>
           </div>
 
           <button

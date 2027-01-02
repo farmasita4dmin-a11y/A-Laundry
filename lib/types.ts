@@ -261,6 +261,7 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 
 export const BRAND_LOGO_PATH = '/assets/aistudio/Winking_Laundry_Hanger_Mascot_94726584.png';
 export const BRAND_TAGLINE = 'more than just clean';
+export const RECEIPT_POWERED_BY = 'ALaundry powered by. bit.ly/benzapp';
 
 export const DEFAULT_WA_TEMPLATES = {
   businessName: 'A Laundry',
@@ -431,8 +432,14 @@ export function composeReadyWaMessage(
     .replaceAll('{sisa_info}', sisaInfo)
     .replaceAll('{jam_buka}', branch?.openHours || '08:00 - 21:00');
 
-  if (rendered.toLowerCase().includes(BRAND_TAGLINE)) return rendered;
-  return `${rendered}\n\n_${businessName} — ${BRAND_TAGLINE}_`;
+  let output = rendered;
+  if (!output.toLowerCase().includes(BRAND_TAGLINE)) {
+    output = `${output}\n\n_${businessName} — ${BRAND_TAGLINE}_`;
+  }
+  if (!output.toLowerCase().includes(RECEIPT_POWERED_BY.toLowerCase())) {
+    output = `${output}\n\n${RECEIPT_POWERED_BY}`;
+  }
+  return output;
 }
 
 export function composeReceiptWaMessage(
@@ -473,8 +480,13 @@ export function composeReceiptWaMessage(
   if (!template.includes('{kasir}')) {
     rendered = `${rendered}\n\nDicatat oleh: ${cashierName}`;
   }
-  if (rendered.toLowerCase().includes(BRAND_TAGLINE)) return rendered;
-  return `${rendered}\n_${businessName} — ${BRAND_TAGLINE}_`;
+  if (!rendered.toLowerCase().includes(BRAND_TAGLINE)) {
+    rendered = `${rendered}\n_${businessName} — ${BRAND_TAGLINE}_`;
+  }
+  if (!rendered.toLowerCase().includes(RECEIPT_POWERED_BY.toLowerCase())) {
+    rendered = `${rendered}\n\n${RECEIPT_POWERED_BY}`;
+  }
+  return rendered;
 }
 
 export function buildWaUrl(phone: string, message: string): string {

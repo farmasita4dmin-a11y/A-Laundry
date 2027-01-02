@@ -6,6 +6,7 @@ import { MessageCircle, X, Copy, Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BRAND_LOGO_PATH,
+  RECEIPT_POWERED_BY,
   buildWaUrl,
   composeReadyWaMessage,
   type AppSetting,
@@ -62,11 +63,15 @@ function WhatsAppPromptDialog({
   const [message, setMessage] = useState(() => composeReadyWaMessage(order, branch, settings));
   const [copied, setCopied] = useState(false);
 
-  const waUrl = buildWaUrl(order.customerPhone, message);
+  const finalMessage = message.toLowerCase().includes(RECEIPT_POWERED_BY.toLowerCase())
+    ? message
+    : `${message.trim()}\n\n${RECEIPT_POWERED_BY}`;
+
+  const waUrl = buildWaUrl(order.customerPhone, finalMessage);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(message);
+      await navigator.clipboard.writeText(finalMessage);
       setCopied(true);
       showToast('Pesan WhatsApp disalin.');
       window.setTimeout(() => setCopied(false), 2000);
@@ -133,6 +138,10 @@ function WhatsAppPromptDialog({
             rows={9}
             className="w-full text-sm bg-[#F4F7F7] border border-[#E2E8EA] rounded-lg p-3 text-[#0D1B1E] leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600"
           />
+          <p className="text-[11px] font-medium text-[#5D7277] select-none">
+            Footer permanen (otomatis terpasang):{' '}
+            <span className="text-[#0D1B1E] font-semibold">{RECEIPT_POWERED_BY}</span>
+          </p>
         </div>
 
         <div className="px-5 py-4 border-t border-[#E2E8EA] bg-[#F4F7F7] flex flex-wrap items-center gap-2">

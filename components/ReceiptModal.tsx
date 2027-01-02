@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   BRAND_LOGO_PATH,
   BRAND_TAGLINE,
+  RECEIPT_POWERED_BY,
   buildWaUrl,
   composeReceiptWaMessage,
   formatDateIndo,
@@ -227,6 +228,9 @@ export function ReceiptModal({ order, branch, settings, onClose }: ReceiptModalP
                   </p>
                   <p className="text-[10px] text-slate-400">
                     Simpan kode nota ini untuk melacak status cucian Anda.
+                  </p>
+                  <p className="pt-2 mt-2 border-t border-slate-200 text-[10px] font-semibold text-slate-600 tracking-tight select-none">
+                    {RECEIPT_POWERED_BY}
                   </p>
                 </div>
               </div>
